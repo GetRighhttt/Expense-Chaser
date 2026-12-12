@@ -8,6 +8,43 @@
 import XCTest
 
 final class ExpenseTrackerUITests: XCTestCase {
+    /// Exercises the normal Release app without test-only storage or seeded data.
+    /// Adds one clearly named review purchase and confirms that it survives relaunch.
+    @MainActor
+    func testReleaseReviewerWalkthrough() throws {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launch()
+        if app.buttons["Skip"].waitForExistence(timeout: 8) { app.buttons["Skip"].tap() }
+        XCTAssertTrue(app.buttons["Add expense"].waitForExistence(timeout: 12))
+        capture("release-launch")
+        app.buttons["Add expense"].tap()
+        app.textFields["expenseAmount"].tap()
+        app.textFields["expenseAmount"].typeText("4.99")
+        app.textFields["expenseTitle"].tap()
+        app.textFields["expenseTitle"].typeText("Review sample coffee\n")
+        app.swipeUp()
+        app.buttons["Save expense"].tap()
+        XCTAssertTrue(app.staticTexts["Review sample coffee"].firstMatch.waitForExistence(timeout: 8))
+        capture("release-saved-expense")
+        app.terminate()
+        app.launch()
+        XCTAssertTrue(app.staticTexts["Review sample coffee"].firstMatch.waitForExistence(timeout: 8))
+        capture("release-persisted-expense")
+        app.tabBars.buttons["Calendar"].tap()
+        capture("release-calendar")
+        app.tabBars.buttons["Insights"].tap()
+        capture("release-insights")
+        app.tabBars.buttons["Places"].tap()
+        capture("release-places")
+        app.buttons["Settings"].tap()
+        XCTAssertTrue(app.switches["appleCalendarToggle"].waitForExistence(timeout: 5))
+        capture("release-settings")
+        app.buttons["Done"].tap()
+        app.tabBars.buttons["Activity"].tap()
+        XCTAssertTrue(app.staticTexts["Review sample coffee"].firstMatch.waitForExistence(timeout: 5))
+    }
+
     @MainActor
     func testIntroductionSaveEditRelaunchAndNavigation() throws {
         continueAfterFailure = false

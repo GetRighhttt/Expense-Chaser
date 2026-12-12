@@ -1,0 +1,21 @@
+# Expense Tracker Privacy Policy
+
+Effective December 12, 2026. Developer: Stefan Bayne.
+
+Expense Tracker stores expenses, amounts, dates, categories, budgets, recurring bill plans, payment history, selected merchant names and coordinates, and app preferences on your device. The app has no account, developer-operated server, advertising, tracking, or third-party analytics. Stefan does not receive your ledger through the app.
+
+## Maps and merchant search
+
+Searching for a merchant sends the search text to Apple through MapKit. Viewing maps uses Apple map services and requests map content for the displayed area. These features need an internet connection. The app does not request your device's GPS location. Selected merchant details are saved with your expense on-device. Apple's handling of map service requests is described in [Apple Maps & Privacy](https://www.apple.com/legal/privacy/data/en/apple-maps/).
+
+## Optional Apple Calendar copies
+
+Calendar export starts off. If you enable it, the app requests permission to add calendar events. New expenses are copied as all-day events to your default calendar, including the expense title, date, and optional merchant location. The app does not read your existing events. Your calendar provider may sync these copies according to your calendar settings. Editing or deleting an expense does not change its calendar copy. Disable export in the app to stop future copies; manage existing copies in Calendar.
+
+## Storage and deletion
+
+Your ledger stays in the app's local storage. Device backups may include app data according to your Apple backup settings; the app does not implement its own cloud sync. You can delete individual expenses in the app. Deleting the app removes its local data; offloading the app can retain data. Manage device backups and calendar copies separately. Keep your device protected with a passcode.
+
+## Support and changes
+
+If you email support, Stefan receives the information you choose to send and uses it to answer your request. Avoid sending sensitive financial details. Contact stefanbusiness95@gmail.com for support or privacy questions. Updates to this policy will be published on this page with a revised effective date.
