@@ -28,7 +28,7 @@ struct ActivityView: View {
                         Spacer()
                         PennyView(size: 55).rotationEffect(.degrees(-14)).padding(.bottom, 2)
                     }
-                    Image("ExpenseExpressHeader")
+                    Image(ExpenseHeaderScene.scene(for: model.month).rawValue)
                         .resizable()
                         .scaledToFit()
                         .frame(maxWidth: 280)

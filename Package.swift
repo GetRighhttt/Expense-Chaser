@@ -33,6 +33,7 @@ let package = Package(
                 "Data/LedgerCoreDataModel.swift", "Data/LegacyLedgerArchive.swift",
                 "Presentation/Calendar/CalendarSettingsViewModel.swift",
                 "Presentation/Activity/LedgerViewModel.swift",
+                "Presentation/Activity/ExpenseHeaderScene.swift",
                 "Presentation/Insights/InsightsViewModel.swift",
             ]
         ),
