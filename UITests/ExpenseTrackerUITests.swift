@@ -18,27 +18,22 @@ final class ExpenseTrackerUITests: XCTestCase {
         if app.buttons["Skip"].waitForExistence(timeout: 8) { app.buttons["Skip"].tap() }
         XCTAssertTrue(app.buttons["Add expense"].waitForExistence(timeout: 12))
         capture("release-launch")
-        let sample = app.staticTexts["Review sample coffee"].firstMatch
-        for _ in 0..<3 {
-            if sample.exists { break }
-            app.swipeUp()
-        }
-        if !sample.exists {
-            app.buttons["Add expense"].tap()
-            app.textFields["expenseAmount"].tap()
-            app.textFields["expenseAmount"].typeText("4.99")
-            app.textFields["expenseTitle"].tap()
-            app.textFields["expenseTitle"].typeText("Review sample coffee\n")
-            app.swipeUp()
-            app.buttons["Save expense"].tap()
-        }
+        let title = "Review coffee " + String(UUID().uuidString.prefix(8))
+        let sample = app.staticTexts[title].firstMatch
+        app.buttons["Add expense"].tap()
+        app.textFields["expenseAmount"].tap()
+        app.textFields["expenseAmount"].typeText("4.99")
+        app.textFields["expenseTitle"].tap()
+        app.textFields["expenseTitle"].typeText(title + "\n")
+        app.swipeUp()
+        app.buttons["Save expense"].tap()
         XCTAssertTrue(sample.waitForExistence(timeout: 8))
-        revealReviewExpense(in: app, title: "Review sample coffee")
+        revealReviewExpense(in: app, title: title)
         capture("release-saved-expense")
         app.terminate()
         app.launch()
         XCTAssertTrue(sample.waitForExistence(timeout: 8))
-        revealReviewExpense(in: app, title: "Review sample coffee")
+        revealReviewExpense(in: app, title: title)
         capture("release-persisted-expense")
         app.tabBars.buttons["Calendar"].tap()
         capture("release-calendar")
@@ -51,7 +46,7 @@ final class ExpenseTrackerUITests: XCTestCase {
         capture("release-settings")
         app.buttons["Done"].tap()
         app.tabBars.buttons["Activity"].tap()
-        XCTAssertTrue(app.staticTexts["Review sample coffee"].firstMatch.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts[title].firstMatch.waitForExistence(timeout: 5))
     }
 
     /// Exercises the real write-only permission prompt and denial recovery in the normal app.
