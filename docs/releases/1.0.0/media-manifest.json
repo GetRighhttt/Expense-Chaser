@@ -1,0 +1,32 @@
+{
+  "sourceCommit": "9a7264d0b1134484bd5d224ee14ea26f82c9dc42",
+  "media": {
+    "qa/ipad-compatibility/activity.png": "17fa18aee744a76b7a3b3110c7db8b09c6ebacda8314297333dd694bc41c513e",
+    "qa/ipad-compatibility/add-expense.png": "6ad8b9d26499dde8f6d4ebf05497fdc9ff3db2c7414bedf7fa882aa4b7d3bc99",
+    "qa/ipad-compatibility/bills.png": "13a864cdad5824099963fb29293a48f1d7815122d6375772e8c79f3cab959027",
+    "qa/ipad-compatibility/budgets.png": "7354199961cfbdcfd03c8a9a1a8347f906bec868d974b3b88e1b132d46fdf145",
+    "qa/ipad-compatibility/calendar.png": "ed1f444e6a17455bc6b1cab0786de584a00edd1c125f06029b102f05a78e01e1",
+    "qa/ipad-compatibility/insights.png": "1b4c376d59801335707ad3fe9df695f87524857b755505baa7aaafce701e2a68",
+    "qa/ipad-compatibility/introduction.png": "564e6b04a1d0cf68017fe973bda578678cea6e77788ed3495356fc3f0111fe32",
+    "qa/ipad-compatibility/places.png": "b60578d0147df5536f65ab23e6f986b6f9acc2ca73489313218f7185635674e2",
+    "qa/ipad-compatibility/settings.png": "153126a92f2eebf1fcc29a84cc2ad7824e04d293e6032e6986d0d42222d119b6",
+    "screenshots/iphone-large/activity.png": "073b629fa9f07cfb9d6d15bee12afe042557caeff24a61c2e70c8186fe11c560",
+    "screenshots/iphone-large/add-expense.png": "14876dc28fd0ce57c93a1eb7be30ae529e63ac71b5b3f2a44789eacdbb5f1c47",
+    "screenshots/iphone-large/bills.png": "7e0dbd7811ef386d03b47a1f5458d9a29a0fa87b3696077cadf1fe50e94967f3",
+    "screenshots/iphone-large/budgets.png": "e6718bcaca72d704f2d0f0b3b3df003a5260969ba4cd9db23786b820b40c2f3b",
+    "screenshots/iphone-large/calendar.png": "94ecaa594d843250f6f352bf1b7ef51b3a44b152a98672e0487dbbe42a089d5a",
+    "screenshots/iphone-large/insights.png": "6ee92d6ab1cfbe1ab967f4efdd9a764345e3596d698063109704dba3f3528e73",
+    "screenshots/iphone-large/introduction.png": "6f279d19da512792cab2b611798e98bfb0929170e3efe6bf57f3fd34a66b3114",
+    "screenshots/iphone-large/places.png": "c0dfd0dcaa64e67213bfa1dac6bd32ccae2db506b804d36f8c2a646555a5c7da",
+    "screenshots/iphone-large/settings.png": "8e53ad723824d1a938a755db0f836f55802785ef78ae9df4667cb25ed45dbdb8",
+    "screenshots/iphone-medium/activity.png": "4b180b6cdd917ee809d5a1b8f083ad459c8b5ddf2366756aee5f6c68f2209ed9",
+    "screenshots/iphone-medium/add-expense.png": "4799f10caf4c28e7e58c8e6dd098df9bb4804979896a72f5a4202261d008e7d6",
+    "screenshots/iphone-medium/bills.png": "389e2aca92af9990aa70990410deb4142a506909f0cac0245e3ec30b908cff11",
+    "screenshots/iphone-medium/budgets.png": "aa0b871e29588a1671ffd4f56b0e01e24e5bdac21e9d1313d53980b18b9dcd74",
+    "screenshots/iphone-medium/calendar.png": "cc61040819c24b1c186f837dc872bf569f6974dba799d4b37832de62ca598e4b",
+    "screenshots/iphone-medium/insights.png": "4c4d3a65da6a7bdd988a8a877795aaa87734be5812806e050768d976725bcd2d",
+    "screenshots/iphone-medium/introduction.png": "fd637d2e7ee898cb9371e7ebf40ce3e0593fae8c3312288d6913a41d1fc85a75",
+    "screenshots/iphone-medium/places.png": "153332982f4cee5cd63ebf4e22cbd55b3111822f3805a09098b87e3949f77ad1",
+    "screenshots/iphone-medium/settings.png": "5f469624d8214cefcfde02c2d882a45701763565109263aab9fe0ab67ed8cd93"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "sourceCommit": "9a7264d0b1134484bd5d224ee14ea26f82c9dc42",
+  "archive": "/Users/stefanbayne/XcodeProjects/Expense-Tracker/build/releases/1.0.0/ExpenseTracker-1.0.0-1.xcarchive",
+  "version": "1.0.0",
+  "build": "1",
+  "bundleID": "com.stefanbayne.expensetracker",
+  "SDK": "iphoneos27.2",
+  "signing": "Archive: Apple Development, strict signature verification passed. Exported IPA: Apple Distribution, strict signature verification passed. Upload validation pending.",
+  "files": {
+    "ExpenseTracker": "8a53bfc8d53ed164b6be34f05370c1e582890b366895959fcbfc8b8b9d76f0e5",
+    "PrivacyInfo.xcprivacy": "3e4a93cbe86acef7dd7e063a28c849992f556e7f52cadc5f37c1e8b0e1b54686",
+    "PrivacyPolicy.md": "319582c72a433915c57a75603f6c7fff5014d6bf1e985bcef87bc7374d6a7a80",
+    "Support.md": "d08b078d5e0f4637c4e057082d91bf2a0c94325b41af412e853c5283864788e0",
+    "Acknowledgments.md": "929c6be8d54fc617f2121c207503948d0f78178cc760f5be57134412eb1b9dfd",
+    "Assets.car": "42bc5badf474543979edb2d3dbe746cae62b02485ce4b62ae80d7e4045124873"
+  },
+  "distributionIPA": {
+    "path": "/Users/stefanbayne/XcodeProjects/Expense-Tracker/build/releases/1.0.0/distribution/ExpenseTracker.ipa",
+    "sha256": "81b359ddde0fa728e5de49c16f633bc7476e5f8d30dec3d35ea3f5908717c312",
+    "exportResult": "App Store Connect export succeeded; no upload performed"
+  }
+}

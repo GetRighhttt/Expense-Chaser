@@ -64,3 +64,7 @@ swift test
 The core suite has 37 passing tests. Physical-iPhone checks cover expense persistence, bill payments, category budgets, insight drill-downs, maps, and larger text. See the [engineering notes](docs/ENGINEERING.md) for build commands, calendar behavior, and remaining checks. Earlier dark-mode captures are in [media](media).
 
 Questions and feedback: stefanbusiness95@gmail.com
+
+## Release preparation
+
+Version 1.0.0 artifacts, store media, privacy links and outstanding physical-device evidence are tracked in the [release guide](docs/releases/1.0.0/README.md).

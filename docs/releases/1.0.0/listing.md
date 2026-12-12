@@ -33,7 +33,11 @@ Initial release with expense tracking, monthly and category budgets, recurring b
 
 ## URLs
 
-Publish and verify public HTTPS privacy and support pages before opening the submission workflow. Local sources: ../../privacy-policy.md and ../../support.md. Do not treat a proposed URL as live.
+Privacy: https://github.com/GetRighhttt/Expense-Tracker-iOS/blob/master/docs/privacy-policy.md
+
+Support: https://github.com/GetRighhttt/Expense-Tracker-iOS/blob/master/docs/support.md
+
+Both returned HTTP 200 without sign-in on December 12, 2026; raw served content matches checked-in sources.
 
 ## Proposed listing answers to verify in App Store Connect
 
