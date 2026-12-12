@@ -150,7 +150,7 @@ final class ExpenseTrackerUITests: XCTestCase {
         var utterances: [String] = []
         let expected = ["Add expense", "Settings", "Spent this month", "Calendar", "Insights", "Places"]
         for _ in 0..<100 {
-            let output = try XCTUnwrap(try service.__moveForward())
+            let output = try XCTUnwrap(try service.moveForward())
             utterances.append(output.utterance)
             let transcript = utterances.joined(separator: "\n")
             if expected.allSatisfy({ transcript.localizedCaseInsensitiveContains($0) }) { break }
