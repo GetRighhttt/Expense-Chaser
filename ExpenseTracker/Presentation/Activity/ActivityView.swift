@@ -18,6 +18,11 @@ struct ActivityView: View {
             Section {
                 VStack(alignment: .leading, spacing: 24) {
                     MonthHeader(model: model)
+                    Image("ExpenseExpressHeader")
+                        .resizable()
+                        .scaledToFit()
+                        .clipShape(RoundedRectangle(cornerRadius: 18))
+                        .accessibilityHidden(true)
                     HStack(alignment: .bottom) {
                         VStack(alignment: .leading, spacing: 5) {
                             Text("Spent this month").font(.subheadline).foregroundStyle(.secondary)
