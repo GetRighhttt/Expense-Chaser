@@ -18,18 +18,27 @@ final class ExpenseTrackerUITests: XCTestCase {
         if app.buttons["Skip"].waitForExistence(timeout: 8) { app.buttons["Skip"].tap() }
         XCTAssertTrue(app.buttons["Add expense"].waitForExistence(timeout: 12))
         capture("release-launch")
-        app.buttons["Add expense"].tap()
-        app.textFields["expenseAmount"].tap()
-        app.textFields["expenseAmount"].typeText("4.99")
-        app.textFields["expenseTitle"].tap()
-        app.textFields["expenseTitle"].typeText("Review sample coffee\n")
-        app.swipeUp()
-        app.buttons["Save expense"].tap()
-        XCTAssertTrue(app.staticTexts["Review sample coffee"].firstMatch.waitForExistence(timeout: 8))
+        let sample = app.staticTexts["Review sample coffee"].firstMatch
+        for _ in 0..<3 {
+            if sample.exists { break }
+            app.swipeUp()
+        }
+        if !sample.exists {
+            app.buttons["Add expense"].tap()
+            app.textFields["expenseAmount"].tap()
+            app.textFields["expenseAmount"].typeText("4.99")
+            app.textFields["expenseTitle"].tap()
+            app.textFields["expenseTitle"].typeText("Review sample coffee\n")
+            app.swipeUp()
+            app.buttons["Save expense"].tap()
+        }
+        XCTAssertTrue(sample.waitForExistence(timeout: 8))
+        revealReviewExpense(in: app, title: "Review sample coffee")
         capture("release-saved-expense")
         app.terminate()
         app.launch()
-        XCTAssertTrue(app.staticTexts["Review sample coffee"].firstMatch.waitForExistence(timeout: 8))
+        XCTAssertTrue(sample.waitForExistence(timeout: 8))
+        revealReviewExpense(in: app, title: "Review sample coffee")
         capture("release-persisted-expense")
         app.tabBars.buttons["Calendar"].tap()
         capture("release-calendar")
@@ -43,6 +52,167 @@ final class ExpenseTrackerUITests: XCTestCase {
         app.buttons["Done"].tap()
         app.tabBars.buttons["Activity"].tap()
         XCTAssertTrue(app.staticTexts["Review sample coffee"].firstMatch.waitForExistence(timeout: 5))
+    }
+
+    /// Exercises the real write-only permission prompt and denial recovery in the normal app.
+    /// Only this app's Calendar authorization is reset; Calendar export is left off afterward.
+    @MainActor
+    func testReleaseCalendarPermissionDenialAndGrant() throws {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        app.resetAuthorizationStatus(for: .calendar)
+        app.launch()
+        if app.buttons["Skip"].waitForExistence(timeout: 5) { app.buttons["Skip"].tap() }
+        defer { leaveCalendarExportOff(in: app) }
+        openReleaseSettings(in: app)
+        let toggle = app.switches["appleCalendarToggle"]
+        if toggle.value as? String == "1" { toggle.tap() }
+        toggle.tap()
+        let denialPrompt = springboard.alerts.firstMatch
+        XCTAssertTrue(denialPrompt.waitForExistence(timeout: 8))
+        capture("release-calendar-permission-prompt")
+        let deny = denialPrompt.buttons.matching(
+            NSPredicate(format: "label IN %@", ["Don’t Allow", "Don't Allow"])
+        ).firstMatch
+        XCTAssertTrue(deny.exists)
+        deny.tap()
+        assertReleaseCalendarToggle(toggle, equals: "0")
+        XCTAssertTrue(
+            app.staticTexts[
+                "Calendar access wasn’t allowed. You can enable adding events in iPhone Settings."
+            ].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Open iPhone Settings"].exists)
+        capture("release-calendar-denied-recovery")
+
+        app.terminate()
+        app.resetAuthorizationStatus(for: .calendar)
+        app.launch()
+        openReleaseSettings(in: app)
+        app.switches["appleCalendarToggle"].tap()
+        let grantPrompt = springboard.alerts.firstMatch
+        XCTAssertTrue(grantPrompt.waitForExistence(timeout: 8))
+        let allow = grantPrompt.buttons.matching(
+            NSPredicate(format: "label IN %@", ["Allow Adding Events", "Add Events Only", "Allow"])
+        ).firstMatch
+        XCTAssertTrue(allow.exists, "Expected a write-only Calendar grant action.")
+        allow.tap()
+        assertReleaseCalendarToggle(app.switches["appleCalendarToggle"], equals: "1")
+        capture("release-calendar-granted")
+        app.buttons["Done"].tap()
+        app.tabBars.buttons["Activity"].tap()
+        let title = "Review calendar probe " + String(UUID().uuidString.prefix(8))
+        app.buttons["Add expense"].tap()
+        app.textFields["expenseAmount"].tap()
+        app.textFields["expenseAmount"].typeText("0.01")
+        app.textFields["expenseTitle"].tap()
+        app.textFields["expenseTitle"].typeText(title + "\n")
+        app.swipeUp()
+        app.buttons["Save expense"].tap()
+        if app.alerts["Apple Calendar"].waitForExistence(timeout: 4) {
+            let notice = app.alerts["Apple Calendar"]
+            XCTAssertTrue(
+                notice.staticTexts.matching(
+                    NSPredicate(
+                        format: "label CONTAINS %@", "No calendar is available for new events."
+                    )
+                ).firstMatch.exists, "Only a missing default calendar is an accepted recovery path.")
+            capture("release-calendar-no-default-recovery")
+            notice.buttons["OK"].tap()
+        } else {
+            capture("release-calendar-export-no-error")
+        }
+        revealReviewExpense(in: app, title: title)
+        capture("release-calendar-local-save")
+        app.terminate()
+        app.launch()
+        XCTAssertTrue(app.staticTexts[title].firstMatch.waitForExistence(timeout: 8))
+        revealReviewExpense(in: app, title: title)
+        capture("release-calendar-local-persisted")
+    }
+
+    /// Traverses the normal Activity screen using real VoiceOver speech, restoring its initial state.
+    /// This is a scoped navigation check rather than a claim of complete accessibility coverage.
+    @MainActor
+    func testReleaseVoiceOverActivityTraversal() throws {
+        guard #available(iOS 27.0, *) else { throw XCTSkip("Requires VoiceOver automation on iOS 27.") }
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launch()
+        if app.buttons["Skip"].waitForExistence(timeout: 5) { app.buttons["Skip"].tap() }
+        app.tabBars.buttons["Activity"].tap()
+        app.swipeDown()
+        let service = XCUIDevice.shared.voiceOverService
+        let initiallyEnabled = service.isEnabled
+        defer {
+            do {
+                if initiallyEnabled { try service.enable() } else { try service.disable() }
+            } catch {
+                XCTFail("Couldn’t restore the original VoiceOver state: \(error)")
+            }
+        }
+        try service.enable()
+        var utterances: [String] = []
+        let expected = ["Add expense", "Settings", "Spent this month", "Calendar", "Insights", "Places"]
+        for _ in 0..<100 {
+            let output = try XCTUnwrap(try service.__moveForward())
+            utterances.append(output.utterance)
+            let transcript = utterances.joined(separator: "\n")
+            if expected.allSatisfy({ transcript.localizedCaseInsensitiveContains($0) }) { break }
+        }
+        let transcript = utterances.joined(separator: "\n")
+        let attachment = XCTAttachment(string: transcript)
+        attachment.name = "release-voiceover-spoken-navigation"
+        attachment.lifetime = .keepAlways
+        add(attachment)
+        for label in expected {
+            XCTAssertTrue(
+                transcript.localizedCaseInsensitiveContains(label), "VoiceOver did not reach \(label).")
+        }
+        capture("release-voiceover-activity")
+    }
+
+    /// Scrolls the saved row into the visible content area above the floating tab bar.
+    @MainActor
+    private func revealReviewExpense(in app: XCUIApplication, title: String) {
+        let row = app.staticTexts[title].firstMatch
+        for _ in 0..<5 {
+            if row.exists && row.isHittable && row.frame.midY < app.tabBars.firstMatch.frame.minY - 30 {
+                break
+            }
+            app.swipeUp()
+        }
+        XCTAssertTrue(row.isHittable, "The saved review expense must be visible.")
+        XCTAssertLessThan(row.frame.midY, app.tabBars.firstMatch.frame.minY)
+    }
+
+    /// Opens app settings from any normal tab without using Debug-only launch arguments.
+    @MainActor
+    private func openReleaseSettings(in app: XCUIApplication) {
+        if !app.switches["appleCalendarToggle"].exists { app.buttons["Settings"].tap() }
+        XCTAssertTrue(app.switches["appleCalendarToggle"].waitForExistence(timeout: 5))
+    }
+
+    /// Waits for asynchronous permission handling to publish the toggle's final value.
+    @MainActor
+    private func assertReleaseCalendarToggle(_ toggle: XCUIElement, equals value: String) {
+        let expectation = XCTNSPredicateExpectation(
+            predicate: NSPredicate(format: "value == %@", value), object: toggle)
+        XCTAssertEqual(XCTWaiter.wait(for: [expectation], timeout: 5), .completed)
+    }
+
+    /// Restores the app's optional Calendar-copy preference without changing calendar records.
+    @MainActor
+    private func leaveCalendarExportOff(in app: XCUIApplication) {
+        if app.alerts["Apple Calendar"].exists { app.alerts["Apple Calendar"].buttons["OK"].tap() }
+        app.terminate()
+        app.launch()
+        openReleaseSettings(in: app)
+        let toggle = app.switches["appleCalendarToggle"]
+        if toggle.value as? String == "1" { toggle.tap() }
+        XCTAssertEqual(toggle.value as? String, "0")
+        capture("release-calendar-restored-off")
+        app.buttons["Done"].tap()
     }
 
     @MainActor

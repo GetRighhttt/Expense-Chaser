@@ -18,11 +18,6 @@ struct ActivityView: View {
             Section {
                 VStack(alignment: .leading, spacing: 24) {
                     MonthHeader(model: model)
-                    Image("ExpenseExpressHeader")
-                        .resizable()
-                        .scaledToFit()
-                        .clipShape(RoundedRectangle(cornerRadius: 18))
-                        .accessibilityHidden(true)
                     HStack(alignment: .bottom) {
                         VStack(alignment: .leading, spacing: 5) {
                             Text("Spent this month").font(.subheadline).foregroundStyle(.secondary)
@@ -33,6 +28,13 @@ struct ActivityView: View {
                         Spacer()
                         PennyView(size: 55).rotationEffect(.degrees(-14)).padding(.bottom, 2)
                     }
+                    Image("ExpenseExpressHeader")
+                        .resizable()
+                        .scaledToFit()
+                        .frame(maxWidth: 280)
+                        .clipShape(RoundedRectangle(cornerRadius: 18))
+                        .frame(maxWidth: .infinity)
+                        .accessibilityHidden(true)
                     if !model.plannedMonthExpenses.isEmpty {
                         Label(
                             "\(model.money(ExpenseRules.total(model.plannedMonthExpenses))) planned",
