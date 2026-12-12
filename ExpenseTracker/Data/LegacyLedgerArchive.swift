@@ -2,6 +2,12 @@ import Foundation
 
 /// Reads the earlier JSON ledger only for the one-time Core Data import.
 enum LegacyLedgerReader {
+    /// Decodes version 1 or 2 JSON and validates identities, money, categories, and bill links.
+    ///
+    /// This reader never changes the source file. Missing fields introduced in version 2 receive
+    /// empty defaults, while unsupported versions and invalid records stop the import.
+    /// - Returns: A domain snapshot whose civil dates use the current device time zone.
+    /// - Throws: File-reading, JSON-decoding, or corrupt-data errors.
     static func load(from url: URL) throws -> LedgerSnapshot {
         let archive = try JSONDecoder().decode(LedgerArchive.self, from: Data(contentsOf: url))
         guard (1...2).contains(archive.version) else { throw CocoaError(.coderReadCorrupt) }
@@ -37,6 +43,7 @@ enum LegacyLedgerReader {
     }
 }
 
+/// The legacy JSON envelope, retaining earlier field names for migration compatibility.
 struct LedgerArchive: Codable {
     var version = 2
     var expenses: [ExpenseRecord]
@@ -69,6 +76,7 @@ struct LedgerArchive: Codable {
     }
 }
 
+/// A legacy schedule record with date-only anchor and next-occurrence components.
 struct RecurringBillRecord: Codable {
     let id: UUID
     let title: String
@@ -90,6 +98,7 @@ struct RecurringBillRecord: Codable {
         isPaused = bill.isPaused
     }
 
+    /// Restores and validates a schedule using the supplied zone for its civil dates.
     func bill(timeZone: TimeZone) throws -> RecurringBill {
         guard let category = ExpenseCategory(rawValue: category),
             let frequency = BillFrequency(rawValue: frequency),
@@ -108,6 +117,7 @@ struct RecurringBillRecord: Codable {
     }
 }
 
+/// Legacy occurrence history; the expense ID may outlive the expense itself.
 struct BillSettlementRecord: Codable {
     let id: String
     let billID: UUID
@@ -121,6 +131,7 @@ struct BillSettlementRecord: Codable {
         expenseID = settlement.expenseID
     }
 
+    /// Restores occurrence history, rejecting an invalid due date.
     func settlement(timeZone: TimeZone) throws -> BillSettlement {
         guard let due = dueDay.date(in: timeZone) else { throw CocoaError(.coderReadCorrupt) }
         return BillSettlement(id: id, billID: billID, dueDate: due, expenseID: expenseID)
@@ -172,6 +183,7 @@ struct ExpenseRecord: Codable {
         try container.encodeIfPresent(place, forKey: .place)
     }
 
+    /// Restores an expense from civil components or its original version 1 timestamp.
     func expense(timeZone: TimeZone) throws -> Expense {
         guard let category = ExpenseCategory(rawValue: category), let date = day.date(in: timeZone) else {
             throw CocoaError(.coderReadCorrupt)
@@ -183,17 +195,20 @@ struct ExpenseRecord: Codable {
     }
 }
 
+/// Gregorian date components shared by legacy migration and SQLite mapping.
 struct CivilDay: Codable {
     let year: Int
     let month: Int
     let day: Int
 
+    /// Retains raw components; validation occurs when reconstructing the date.
     init(year: Int, month: Int, day: Int) {
         self.year = year
         self.month = month
         self.day = day
     }
 
+    /// Extracts Gregorian components in the zone that gave the date its calendar-day meaning.
     init(_ date: Date, timeZone: TimeZone = .current) {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = timeZone
@@ -203,6 +218,7 @@ struct CivilDay: Codable {
         day = parts.day ?? 0
     }
 
+    /// Reconstructs local midnight, returning nil if the components do not round-trip exactly.
     func date(in timeZone: TimeZone) -> Date? {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = timeZone
@@ -214,6 +230,7 @@ struct CivilDay: Codable {
     }
 }
 
+/// Legacy merchant coordinates, decoded without requiring MapKit in the data layer.
 struct PlaceRecord: Codable {
     let name: String
     let latitude: Double
@@ -225,6 +242,7 @@ struct PlaceRecord: Codable {
         longitude = place.longitude
     }
 
+    /// Restores a merchant location after validating finite coordinates and their bounds.
     func place() throws -> ExpensePlace {
         guard latitude.isFinite, longitude.isFinite, (-90...90).contains(latitude),
             (-180...180).contains(longitude)

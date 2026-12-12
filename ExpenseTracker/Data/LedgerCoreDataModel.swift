@@ -2,6 +2,11 @@ import CoreData
 
 /// One schema is shared by the iPhone app and the SQLite-backed Swift package tests.
 enum LedgerCoreDataModel {
+    /// Builds the initial normalized schema, its uniqueness constraints, and inverse relationships.
+    ///
+    /// Bill deletion cascades to settlement records. Settlement expense IDs are historical values,
+    /// so deleting an expense does not erase payment history. Retain this model version when
+    /// introducing future schemas so existing stores can migrate from their original model.
     static func version1() -> NSManagedObjectModel {
         let expense = entity(
             "LedgerExpense",
@@ -54,6 +59,7 @@ enum LedgerCoreDataModel {
         return model
     }
 
+    /// Creates a dynamic managed-object entity with one unique identity attribute.
     private static func entity(_ name: String, attributes: [NSAttributeDescription], unique: String)
         -> NSEntityDescription
     {
@@ -65,6 +71,7 @@ enum LedgerCoreDataModel {
         return value
     }
 
+    /// Creates a typed attribute; fields are required unless explicitly optional.
     private static func attribute(_ name: String, _ type: NSAttributeType, optional: Bool = false)
         -> NSAttributeDescription
     {
@@ -75,10 +82,12 @@ enum LedgerCoreDataModel {
         return value
     }
 
+    /// Creates the Gregorian year, month, and day fields for a date-only value.
     private static func dayAttributes(_ prefix: String) -> [NSAttributeDescription] {
         ["Year", "Month", "Day"].map { attribute(prefix + $0, .integer32AttributeType) }
     }
 
+    /// Creates an optional relationship whose inverse is connected by the schema factory.
     private static func relationship(
         _ name: String, to destination: NSEntityDescription, many: Bool, deleteRule: NSDeleteRule
     ) -> NSRelationshipDescription {

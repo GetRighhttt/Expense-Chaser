@@ -6,6 +6,14 @@ final class CoreDataLedger {
     private let context: NSManagedObjectContext
     private let readOnly: Bool
 
+    /// Attaches the versioned SQLite store to a private-queue context.
+    ///
+    /// Writable stores create their parent directory. Supported schema changes use lightweight
+    /// migration; iOS files remain protected until the first unlock after device restart.
+    /// - Parameters:
+    ///   - url: SQLite store location. Core Data manages its companion files.
+    ///   - readOnly: Disallows writes and requires an existing readable store.
+    /// - Throws: Directory creation, store attachment, or migration errors.
     init(url: URL, readOnly: Bool) throws {
         self.readOnly = readOnly
         if !readOnly {
@@ -29,6 +37,8 @@ final class CoreDataLedger {
         context.undoManager = nil
     }
 
+    /// Whether the first ledger transaction committed its initialization marker.
+    /// - Throws: A Core Data fetch error if the marker cannot be read.
     var isInitialized: Bool {
         get throws {
             try context.performAndWait {
@@ -39,6 +49,12 @@ final class CoreDataLedger {
         }
     }
 
+    /// Maps stored records into a validated domain snapshot on the context queue.
+    ///
+    /// Record order is preserved. Civil dates use the current device time zone, and historical
+    /// settlement expense IDs remain valid even when the associated expense has been deleted.
+    /// - Returns: Domain values with no managed objects escaping the data layer.
+    /// - Throws: Fetch errors or a corrupt-data error for invalid records or relationships.
     func load() throws -> LedgerSnapshot {
         try context.performAndWait {
             let timeZone = TimeZone.current
@@ -97,6 +113,12 @@ final class CoreDataLedger {
         }
     }
 
+    /// Upserts the complete snapshot, removes omitted records, and commits once.
+    ///
+    /// Validation precedes mutation. Expenses, budgets, bills, settlements, and the first-run
+    /// marker share one transaction; a failed mutation or save rolls back pending changes.
+    /// - Parameter snapshot: Complete ledger state, with civil dates interpreted in its time zone.
+    /// - Throws: A permission error for read-only stores, invalid-data errors, or save errors.
     func save(_ snapshot: LedgerSnapshot) throws {
         guard !readOnly else { throw CocoaError(.fileWriteNoPermission) }
         try validate(snapshot)
@@ -121,6 +143,7 @@ final class CoreDataLedger {
         }
     }
 
+    /// Reconciles expense IDs, order, optional places, and civil dates without saving the context.
     private func updateExpenses(_ snapshot: LedgerSnapshot) throws {
         var existing = try objects("LedgerExpense", key: "id", as: UUID.self)
         for (order, expense) in snapshot.expenses.enumerated() {
@@ -138,6 +161,7 @@ final class CoreDataLedger {
         existing.values.forEach(context.delete)
     }
 
+    /// Reconciles overall and category limits using distinct keys within each month.
     private func updateBudgets(_ snapshot: LedgerSnapshot) throws {
         var existing = try objects("LedgerBudget", key: "key", as: String.self)
         func save(_ cents: Int, month: String, category: ExpenseCategory?) {
@@ -155,6 +179,7 @@ final class CoreDataLedger {
         existing.values.forEach(context.delete)
     }
 
+    /// Reconciles schedules and returns their managed objects for settlement relationships.
     private func updateBills(_ snapshot: LedgerSnapshot) throws -> [UUID: NSManagedObject] {
         var existing = try objects("LedgerBill", key: "id", as: UUID.self)
         var result: [UUID: NSManagedObject] = [:]
@@ -175,6 +200,7 @@ final class CoreDataLedger {
         return result
     }
 
+    /// Reconciles occurrence history, requiring each settlement to reference a retained bill.
     private func updateSettlements(_ snapshot: LedgerSnapshot, bills: [UUID: NSManagedObject]) throws {
         var existing = try objects("LedgerSettlement", key: "id", as: String.self)
         for (order, settlement) in snapshot.billSettlements.enumerated() {
@@ -189,12 +215,14 @@ final class CoreDataLedger {
         existing.values.forEach(context.delete)
     }
 
+    /// Fetches an entity on the context queue, optionally restoring snapshot order.
     private func fetch(_ entity: String, ordered: Bool = false) throws -> [NSManagedObject] {
         let request = NSFetchRequest<NSManagedObject>(entityName: entity)
         if ordered { request.sortDescriptors = [NSSortDescriptor(key: "order", ascending: true)] }
         return try context.fetch(request)
     }
 
+    /// Indexes fetched objects by a required unique key; duplicate or missing keys are corrupt data.
     private func objects<Key: Hashable>(_ entity: String, key: String, as type: Key.Type) throws -> [Key:
         NSManagedObject]
     {
@@ -206,10 +234,12 @@ final class CoreDataLedger {
         return result
     }
 
+    /// Inserts a pending record on the context queue; the caller owns transaction completion.
     private func insert(_ entity: String) -> NSManagedObject {
         NSEntityDescription.insertNewObject(forEntityName: entity, into: context)
     }
 
+    /// Stores a date as Gregorian components interpreted in the snapshot time zone.
     private func setDay(_ date: Date, prefix: String, on object: NSManagedObject, timeZone: TimeZone) {
         let day = CivilDay(date, timeZone: timeZone)
         object.setValue(day.year, forKey: prefix + "Year")
@@ -217,6 +247,7 @@ final class CoreDataLedger {
         object.setValue(day.day, forKey: prefix + "Day")
     }
 
+    /// Reconstructs a civil date in the requested zone, rejecting invalid date components.
     private func readDay(_ prefix: String, from object: NSManagedObject, timeZone: TimeZone) throws -> Date {
         let day = CivilDay(
             year: try object.number(prefix + "Year").intValue,
@@ -226,6 +257,7 @@ final class CoreDataLedger {
         return date
     }
 
+    /// Rejects invalid domain values, duplicate IDs, orphan settlements, and invalid coordinates.
     private func validate(_ snapshot: LedgerSnapshot) throws {
         guard snapshot.expenses.allSatisfy(ExpenseRules.isValid),
             snapshot.bills.allSatisfy(RecurringBillRules.isValid),
@@ -249,13 +281,16 @@ final class CoreDataLedger {
         }
     }
 
+    /// Supplies the common decoding error for inconsistent persisted records.
     private func corrupt() -> CocoaError { CocoaError(.coderReadCorrupt) }
 }
 
 extension NSManagedObject {
+    /// Reads a required typed attribute or reports corrupt storage. Call on the context queue.
     fileprivate func required<Value>(_ key: String) throws -> Value {
         guard let value = value(forKey: key) as? Value else { throw CocoaError(.coderReadCorrupt) }
         return value
     }
+    /// Reads a required numeric attribute without coercing missing values to zero.
     fileprivate func number(_ key: String) throws -> NSNumber { try required(key) }
 }
