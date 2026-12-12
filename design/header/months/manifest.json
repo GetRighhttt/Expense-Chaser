@@ -1,0 +1,98 @@
+[
+  {
+    "month": "January",
+    "asset": "ExpenseExpressJanuary.imageset",
+    "path": "ExpenseTracker/Resources/Assets.xcassets/ExpenseExpressJanuary.imageset/january.png",
+    "width": 1946,
+    "height": 808,
+    "sha256": "315c00333ede86190fcd077e33ed94f3ec3d4015161202f22071fc4cb72e11a1"
+  },
+  {
+    "month": "February",
+    "asset": "ExpenseExpressFebruary.imageset",
+    "path": "ExpenseTracker/Resources/Assets.xcassets/ExpenseExpressFebruary.imageset/february.png",
+    "width": 1946,
+    "height": 808,
+    "sha256": "216b28da1af7a4d03c4ff0e8d0b03559b9906063ed1613d45031ccea139c5ccd"
+  },
+  {
+    "month": "March",
+    "asset": "ExpenseExpressMarch.imageset",
+    "path": "ExpenseTracker/Resources/Assets.xcassets/ExpenseExpressMarch.imageset/march.png",
+    "width": 1946,
+    "height": 808,
+    "sha256": "fdf6bcc07d010f293408cb2a0a15e64883fbc822f228e0ca049093d96dcdc677"
+  },
+  {
+    "month": "April",
+    "asset": "ExpenseExpressApril.imageset",
+    "path": "ExpenseTracker/Resources/Assets.xcassets/ExpenseExpressApril.imageset/april.png",
+    "width": 1942,
+    "height": 809,
+    "sha256": "848469a4ae81df1fac15e56e4ab1d749d31df61a1fdf4f68e9cfca2a1a32ee10"
+  },
+  {
+    "month": "May",
+    "asset": "ExpenseExpressMay.imageset",
+    "path": "ExpenseTracker/Resources/Assets.xcassets/ExpenseExpressMay.imageset/may.png",
+    "width": 1946,
+    "height": 808,
+    "sha256": "585c49de1c8998d44b20efa8cee0faa54654c55a23eed661003ece72de8b3d0a"
+  },
+  {
+    "month": "June",
+    "asset": "ExpenseExpressJune.imageset",
+    "path": "ExpenseTracker/Resources/Assets.xcassets/ExpenseExpressJune.imageset/june.png",
+    "width": 1946,
+    "height": 808,
+    "sha256": "f7718c95378c581c56752940bebb1ea83e594676851b9355e2bf46b4909d491d"
+  },
+  {
+    "month": "July",
+    "asset": "ExpenseExpressJuly.imageset",
+    "path": "ExpenseTracker/Resources/Assets.xcassets/ExpenseExpressJuly.imageset/july.png",
+    "width": 1946,
+    "height": 808,
+    "sha256": "111ac7e41c3a5673ee7266a7601abe8c092f7de87c1bce3c083d82e1a0b1c8ee"
+  },
+  {
+    "month": "August",
+    "asset": "ExpenseExpressAugust.imageset",
+    "path": "ExpenseTracker/Resources/Assets.xcassets/ExpenseExpressAugust.imageset/august.png",
+    "width": 1946,
+    "height": 808,
+    "sha256": "e8a36a47df824214b076c7d86507352be252cf751f31ac2f8de774c9003e6cd3"
+  },
+  {
+    "month": "September",
+    "asset": "ExpenseExpressSeptember.imageset",
+    "path": "ExpenseTracker/Resources/Assets.xcassets/ExpenseExpressSeptember.imageset/september.png",
+    "width": 1946,
+    "height": 808,
+    "sha256": "4356bb18d24ca5d420b22a6af411a96ffdbbd410487ff533ddd0d9ef974de23f"
+  },
+  {
+    "month": "October",
+    "asset": "ExpenseExpressOctober.imageset",
+    "path": "ExpenseTracker/Resources/Assets.xcassets/ExpenseExpressOctober.imageset/october.png",
+    "width": 1946,
+    "height": 808,
+    "sha256": "edaab4a457696f47a4ff1c8e2acc904906466ed56ef8a44eab676a2d75381c13"
+  },
+  {
+    "month": "November",
+    "asset": "ExpenseExpressNovember.imageset",
+    "path": "ExpenseTracker/Resources/Assets.xcassets/ExpenseExpressNovember.imageset/november.png",
+    "width": 1946,
+    "height": 808,
+    "sha256": "efa426108b37e0daeb3879ec9623fd37968994ef30e36e8734560630aaae87eb"
+  },
+  {
+    "month": "December",
+    "asset": "ExpenseExpressDecember.imageset",
+    "path": "ExpenseTracker/Resources/Assets.xcassets/ExpenseExpressDecember.imageset/december.png",
+    "width": 1945,
+    "height": 808,
+    "sha256": "834b088b3a46c41d82bab3a8b5f3c82f27d71c43fdc22fbe7c987ae529a87e79"
+  }
+]

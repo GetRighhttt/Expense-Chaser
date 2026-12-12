@@ -1,0 +1,13 @@
+{
+  "images": [
+    {
+      "filename": "december.png",
+      "idiom": "universal",
+      "scale": "1x"
+    }
+  ],
+  "info": {
+    "author": "Stefan Bayne",
+    "version": 1
+  }
+}

@@ -124,10 +124,13 @@ final class ExpenseTrackerUITests: XCTestCase {
         capture("release-calendar-local-persisted")
     }
 
-    /// Traverses the normal Activity screen using real VoiceOver speech, restoring its initial state.
+    /// Traverses the normal Activity screen using real VoiceOver speech, leaving VoiceOver off afterward.
     /// This is a scoped navigation check rather than a claim of complete accessibility coverage.
     @MainActor
     func testReleaseVoiceOverActivityTraversal() throws {
+        guard ProcessInfo.processInfo.environment["EXPENSE_ENABLE_VOICEOVER_QA"] == "1" else {
+            throw XCTSkip("VoiceOver stays off unless this accessibility check is explicitly enabled.")
+        }
         guard #available(iOS 27.0, *) else { throw XCTSkip("Requires VoiceOver automation on iOS 27.") }
         continueAfterFailure = false
         let app = XCUIApplication()
@@ -136,13 +139,8 @@ final class ExpenseTrackerUITests: XCTestCase {
         app.tabBars.buttons["Activity"].tap()
         app.swipeDown()
         let service = XCUIDevice.shared.voiceOverService
-        let initiallyEnabled = service.isEnabled
         defer {
-            do {
-                if initiallyEnabled { try service.enable() } else { try service.disable() }
-            } catch {
-                XCTFail("Couldn’t restore the original VoiceOver state: \(error)")
-            }
+            do { try service.disable() } catch { XCTFail("Couldn’t turn VoiceOver off after QA: \(error)") }
         }
         try service.enable()
         XCTAssertTrue(service.isEnabled)
