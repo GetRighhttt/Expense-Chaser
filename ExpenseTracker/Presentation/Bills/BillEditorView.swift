@@ -1,3 +1,10 @@
+//
+//  BillEditorView.swift
+//  ExpenseTracker
+//
+//  Created by Stefan Bayne on 12/12/26.
+//
+
 import SwiftUI
 
 struct BillEditorView: View {

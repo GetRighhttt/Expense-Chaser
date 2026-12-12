@@ -1,4 +1,11 @@
 // swift-tools-version: 6.0
+//
+//  Package.swift
+//  ExpenseTracker
+//
+//  Created by Stefan Bayne on 12/12/26.
+//
+
 import PackageDescription
 
 let package = Package(

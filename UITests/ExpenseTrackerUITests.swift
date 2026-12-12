@@ -1,3 +1,10 @@
+//
+//  ExpenseTrackerUITests.swift
+//  ExpenseTracker
+//
+//  Created by Stefan Bayne on 12/12/26.
+//
+
 import XCTest
 
 final class ExpenseTrackerUITests: XCTestCase {

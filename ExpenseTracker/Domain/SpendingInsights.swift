@@ -1,3 +1,10 @@
+//
+//  SpendingInsights.swift
+//  ExpenseTracker
+//
+//  Created by Stefan Bayne on 12/12/26.
+//
+
 import Foundation
 
 /// Half-open periods keep a transaction on the next month's first day out of the prior period.

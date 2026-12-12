@@ -1,3 +1,10 @@
+//
+//  CategoryBudget.swift
+//  ExpenseTracker
+//
+//  Created by Stefan Bayne on 12/12/26.
+//
+
 import Foundation
 
 /// A category limit compares actual spending without contributing to the overall spending total.

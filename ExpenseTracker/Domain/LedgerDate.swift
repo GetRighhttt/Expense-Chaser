@@ -1,3 +1,10 @@
+//
+//  LedgerDate.swift
+//  ExpenseTracker
+//
+//  Created by Stefan Bayne on 12/12/26.
+//
+
 import Foundation
 
 /// Keeps a date-only value on the same civil day when the device changes time zone.

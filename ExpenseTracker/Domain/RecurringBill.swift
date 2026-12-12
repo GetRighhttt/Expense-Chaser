@@ -1,3 +1,10 @@
+//
+//  RecurringBill.swift
+//  ExpenseTracker
+//
+//  Created by Stefan Bayne on 12/12/26.
+//
+
 import Foundation
 
 /// A schedule is a forecast until one of its occurrences is confirmed paid.
