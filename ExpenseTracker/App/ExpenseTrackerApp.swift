@@ -16,6 +16,18 @@ struct ExpenseTrackerApp: App {
                     defaults.removePersistentDomain(forName: suite)
                     try? FileManager.default.removeItem(at: folder)
                 }
+                if ProcessInfo.processInfo.arguments.contains("--readme-gallery"),
+                    let json = ProcessInfo.processInfo.environment["EXPENSE_GALLERY_LEDGER"],
+                    let data = json.data(using: .utf8)
+                {
+                    do {
+                        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+                        try data.write(to: folder.appending(path: "ledger.json"), options: .atomic)
+                        defaults.set(true, forKey: "hasCompletedIntroduction")
+                    } catch {
+                        assertionFailure("Couldn’t prepare the isolated screenshot ledger.")
+                    }
+                }
                 preferences = defaults
                 let calendar = CalendarSettingsViewModel(preferences: defaults, writer: AppleCalendarWriter())
                 calendarSettings = calendar
@@ -35,9 +47,20 @@ struct ExpenseTrackerApp: App {
     var body: some Scene {
         WindowGroup {
             LedgerRootView(model: model, calendarSettings: calendarSettings).tint(LedgerTheme.accent)
-                .defaultAppStorage(preferences)
+                .defaultAppStorage(preferences).preferredColorScheme(galleryColorScheme)
         }
     }
+    private var galleryColorScheme: ColorScheme? {
+        #if DEBUG
+            if ProcessInfo.processInfo.arguments.contains("--ui-testing")
+                && ProcessInfo.processInfo.arguments.contains("--readme-gallery")
+            {
+                return .light
+            }
+        #endif
+        return nil
+    }
+
 }
 
 struct LedgerRootView: View {
