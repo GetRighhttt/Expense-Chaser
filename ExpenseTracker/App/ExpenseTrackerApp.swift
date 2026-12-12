@@ -161,6 +161,20 @@ struct LedgerRootView: View {
                 Form {
                     Section("Make it yours") { Toggle("Transaction sounds", isOn: $sounds) }
                     CalendarSettingsSection(model: calendarSettings)
+                    Section("Help and privacy") {
+                        NavigationLink("Privacy policy") {
+                            BundledDocumentView(title: "Privacy policy", resource: "PrivacyPolicy")
+                        }
+                        NavigationLink("Help") {
+                            BundledDocumentView(title: "Help", resource: "Support")
+                        }
+                        if let email = URL(string: "mailto:stefanbusiness95@gmail.com") {
+                            Link("Contact support", destination: email)
+                        }
+                        NavigationLink("Acknowledgments") {
+                            BundledDocumentView(title: "Acknowledgments", resource: "Acknowledgments")
+                        }
+                    }
                     Section {
                         Button("Replay introduction") {
                             introduced = false

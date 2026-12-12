@@ -17,7 +17,7 @@ let package = Package(
             name: "ExpenseCore",
             path: "ExpenseTracker",
             exclude: [
-                "App", "Resources", "Presentation/Shared", "Presentation/Onboarding",
+                "App", "Resources", "Presentation/Shared", "Presentation/Onboarding", "Presentation/Settings",
                 "Presentation/Calendar/SpendingCalendarView.swift",
                 "Presentation/Calendar/Animation+CalendarMotion.swift",
                 "Presentation/Calendar/ExpenseAgendaView.swift",
