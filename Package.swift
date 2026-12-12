@@ -18,12 +18,13 @@ let package = Package(
             path: "ExpenseTracker",
             exclude: [
                 "App", "Resources", "Presentation/Settings", "Presentation/Shared", "Presentation/Onboarding",
-                "Presentation/Settings",
                 "Presentation/Calendar/SpendingCalendarView.swift",
                 "Presentation/Calendar/Animation+CalendarMotion.swift",
                 "Presentation/Calendar/ExpenseAgendaView.swift",
                 "Presentation/Calendar/CalendarSettingsSection.swift", "Data/AppleCalendarWriter.swift",
                 "Presentation/Places", "Presentation/Bills", "Presentation/Budgets",
+                "Data/ReceiptCameraAccess.swift", "Presentation/Scanning/ReceiptCameraView.swift",
+                "Presentation/Scanning/ReceiptScanView.swift",
                 "Presentation/Insights/InsightsView.swift",
                 "Presentation/Insights/InsightsTransactionsView.swift",
                 "Presentation/Activity/ActivityView.swift", "Presentation/Activity/ExpenseEditorView.swift",
@@ -31,13 +32,17 @@ let package = Package(
             sources: [
                 "Domain", "Data/ExpenseStore.swift", "Data/CoreDataLedger.swift",
                 "Data/LedgerCoreDataModel.swift", "Data/LegacyLedgerArchive.swift",
+                "Data/ReceiptTextRecognizing.swift", "Data/VisionReceiptReader.swift",
+                "Presentation/Scanning/ReceiptScanViewModel.swift",
                 "Presentation/Calendar/CalendarSettingsViewModel.swift",
                 "Presentation/Activity/LedgerViewModel.swift",
                 "Presentation/Activity/ExpenseHeaderScene.swift",
                 "Presentation/Insights/InsightsViewModel.swift",
             ]
         ),
-        .testTarget(name: "ExpenseCoreTests", dependencies: ["ExpenseCore"], path: "Tests"),
+        .testTarget(
+            name: "ExpenseCoreTests", dependencies: ["ExpenseCore"], path: "Tests",
+            resources: [.process("Fixtures")]),
     ],
     swiftLanguageModes: [.v5]
 )

@@ -19,6 +19,7 @@ struct ExpenseEditorView: View {
     @State private var category = ExpenseCategory.food
     @State private var place: ExpensePlace?
     @State private var choosingPlace = false
+    @State private var scanningReceipt = false
     @State private var validation: String?
     @State private var feedback = TransactionFeedback()
     @FocusState private var amountFocused: Bool
@@ -49,6 +50,14 @@ struct ExpenseEditorView: View {
                         }.font(.system(.largeTitle, design: .serif, weight: .medium))
                         Rectangle().fill(LedgerTheme.copper.opacity(0.4)).frame(height: 1)
                     }
+                    Button {
+                        amountFocused = false
+                        titleFocused = false
+                        scanningReceipt = true
+                    } label: {
+                        Label("Scan receipt", systemImage: "camera")
+                            .font(.subheadline.weight(.medium))
+                    }.disabled(model.isSaving).accessibilityIdentifier("scanReceipt")
                     TextField("What was it for?", text: $title).accessibilityIdentifier("expenseTitle")
                         .focused($titleFocused).submitLabel(.done).onSubmit { titleFocused = false }.font(
                             .title3
@@ -137,6 +146,14 @@ struct ExpenseEditorView: View {
                     PlaceSearchView {
                         place = $0
                         choosingPlace = false
+                    }
+                }
+                .sheet(isPresented: $scanningReceipt) {
+                    ReceiptScanView { cents in
+                        amount = (Decimal(cents) / 100).formatted(
+                            .number.precision(.fractionLength(2)).grouping(.never))
+                        validation = nil
+                        scanningReceipt = false
                     }
                 }
                 .onAppear {
