@@ -6,7 +6,7 @@
 ExpenseTracker/
   App/             Dependency composition, launch flow, tabs and settings
   Domain/          Expenses, money validation, budgets, recurrence and comparisons
-  Data/            Versioned JSON records and Apple Calendar writes
+  Data/            Core Data records, legacy migration and Apple Calendar writes
   Presentation/    Feature ViewModels, screens, maps and motion
 Tests/             Swift Testing domain, persistence and ViewModel tests
 UITests/           Isolated iPhone workflow and screenshot checks
@@ -16,7 +16,11 @@ UITests/           Isolated iPhone workflow and screenshot checks
 
 ## Storage and dates
 
-The ledger stores amounts in integer cents and date-only values as civil Gregorian components. Version 2 reads the original ledger format and adds category limits, recurring schedules, and occurrence history. Atomic file writes leave the previous file available when a write fails. An unreadable file is not replaced with an empty ledger.
+The ledger uses Core Data backed by SQLite, with separate expense, budget, bill, settlement and metadata entities. Amounts use integer cents and date-only values use civil Gregorian components. Managed objects stay on a private context queue in the data layer; ViewModels receive domain snapshots. Each save commits as one transaction and rolls back on failure.
+
+On first opening, the app imports the existing version 1 or 2 JSON ledger and an initialization marker together. The original JSON remains untouched for recovery. Later openings use SQLite without reimporting old records. An unreadable legacy file prevents initialization rather than replacing user data. The programmatic version 1 model is shared by app and persistence tests. Retain old model versions when introducing future schema migrations.
+
+Users add future expenses explicitly. They appear as planned and enter spending automatically on their local calendar date. Foreground and day-change refreshes update totals without creating another expense. Month arrows link months containing entries, budgets or active bill plans, plus the current month; an empty ledger has no arrows.
 
 Save snapshots capture their time zone. The app rebases date-only values after a device time-zone change. Budget period keys include calendar identity for non-Gregorian calendars. Tests cover these rules, first-version migration, failed writes, and month boundaries.
 
@@ -47,7 +51,7 @@ swift test
 xcrun swift-format lint --recursive --strict ExpenseTracker Tests UITests Package.swift
 ```
 
-The core suite has 33 tests. Physical iPhone 17 Pro checks cover onboarding, add/edit/relaunch, CalendarKit navigation, live merchant search and maps, category budgets, confirmed recurring payments, insight drill-downs, and accessibility-size calendar selection. The README gallery adds a light-mode device capture pass. These checks do not establish complete VoiceOver or accessibility coverage.
+The core suite has 37 tests. Physical iPhone 17 Pro checks cover onboarding, add/edit/relaunch, CalendarKit navigation, live merchant search and maps, category budgets, confirmed recurring payments, insight drill-downs, and accessibility-size calendar selection. The README gallery adds a light-mode device capture pass. These checks do not establish complete VoiceOver or accessibility coverage.
 
 `--ui-testing` uses a separate ledger and preference suite. `--reset-ui-testing` clears only those test records. Both are Debug-only. The `testReadmeGallery` workflow also uses `--readme-gallery` and a demo ledger supplied through its test environment; light appearance applies only to that capture process. Normal installations start empty and follow the device appearance.
 

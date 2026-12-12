@@ -44,7 +44,7 @@ final class InsightsViewModel {
     var comparison: InsightsComparisonPresentation? {
         guard
             let value = SpendingInsights.comparison(
-                expenses: ledger.expenses, month: ledger.month, now: now(), calendar: calendar
+                expenses: ledger.actualExpenses, month: ledger.month, now: now(), calendar: calendar
             )
         else { return nil }
         let headline: String
@@ -92,16 +92,16 @@ final class InsightsViewModel {
     func dayTotal(_ date: Date) -> String {
         ledger.money(
             ExpenseRules.total(
-                SpendingInsights.transactions(on: date, expenses: ledger.expenses, calendar: calendar)))
+                SpendingInsights.transactions(on: date, expenses: ledger.actualExpenses, calendar: calendar)))
     }
 
     func transactions(for selection: InsightsTransactionSelection) -> [Expense] {
         switch selection.filter {
         case .day(let date):
-            SpendingInsights.transactions(on: date, expenses: ledger.expenses, calendar: calendar)
+            SpendingInsights.transactions(on: date, expenses: ledger.actualExpenses, calendar: calendar)
         case .category(let category, let month):
             SpendingInsights.transactions(
-                in: category, month: month, expenses: ledger.expenses, calendar: calendar)
+                in: category, month: month, expenses: ledger.actualExpenses, calendar: calendar)
         }
     }
 

@@ -16,6 +16,9 @@ struct SpendingCalendarView: View {
     private var selectedExpenses: [Expense] {
         model.monthExpenses.filter { calendar.isDate($0.date, inSameDayAs: selectedDate) }
     }
+    private var selectedPlans: [Expense] {
+        model.plannedMonthExpenses.filter { calendar.isDate($0.date, inSameDayAs: selectedDate) }
+    }
     private var selectedBills: [RecurringBill] {
         model.bills.filter { !$0.isPaused && calendar.isDate($0.nextDueDate, inSameDayAs: selectedDate) }
     }
@@ -79,7 +82,7 @@ struct SpendingCalendarView: View {
                     Text(
                         dynamicTypeSize.isAccessibilitySize
                             ? "Choose a day to review its expenses"
-                            : "Filled dot: spent. Ring: next bill due."
+                            : "Filled dot: spent. Ring: planned expense or bill."
                     ).font(.caption).foregroundStyle(.secondary)
                 }
                 HStack {
@@ -95,6 +98,20 @@ struct SpendingCalendarView: View {
                     } label: {
                         Image(systemName: "rectangle.split.1x2").frame(width: 44, height: 44)
                     }.accessibilityLabel("Open CalendarKit day agenda")
+                }
+                if !selectedPlans.isEmpty {
+                    VStack(alignment: .leading, spacing: 12) {
+                        Text("Planned expenses").font(.headline)
+                        ForEach(selectedPlans) { expense in
+                            Button {
+                                editing = expense
+                            } label: {
+                                ExpenseRow(expense: expense, model: model)
+                            }.buttonStyle(.plain)
+                        }
+                        Text("These amounts enter spending on their scheduled dates.").font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
                 }
                 if !selectedBills.isEmpty {
                     VStack(alignment: .leading, spacing: 14) {
@@ -165,8 +182,9 @@ struct SpendingCalendarView: View {
                 }
             ) {
                 NavigationStack {
-                    ExpenseAgendaView(expenses: model.expenses, date: selectedDate, currency: model.currency)
-                    {
+                    ExpenseAgendaView(
+                        expenses: model.actualExpenses, date: selectedDate, currency: model.currency
+                    ) {
                         pendingEdit = $0
                         agenda = false
                     }
@@ -182,9 +200,11 @@ struct SpendingCalendarView: View {
     }
     private func dayCell(_ date: Date, cents: Int) -> some View {
         let selected = calendar.isDate(date, inSameDayAs: selectedDate)
-        let dueCount = model.bills.filter {
-            !$0.isPaused && calendar.isDate($0.nextDueDate, inSameDayAs: date)
-        }.count
+        let dueCount =
+            model.plannedMonthExpenses.filter { calendar.isDate($0.date, inSameDayAs: date) }.count
+            + model.bills.filter {
+                !$0.isPaused && calendar.isDate($0.nextDueDate, inSameDayAs: date)
+            }.count
         return Button {
             withAnimation(reduceMotion ? nil : .spendingDaySelection) { selectedDate = date }
         } label: {
@@ -206,7 +226,7 @@ struct SpendingCalendarView: View {
                     in: RoundedRectangle(cornerRadius: 14))
         }.buttonStyle(.plain)
             .accessibilityLabel(
-                "\(date.formatted(date: .complete, time: .omitted)), \(model.money(cents)) spent, \(dueCount) bills due"
+                "\(date.formatted(date: .complete, time: .omitted)), \(model.money(cents)) spent, \(dueCount) planned expenses or bills due"
             )
             .accessibilityAddTraits(selected ? [.isSelected] : [])
     }

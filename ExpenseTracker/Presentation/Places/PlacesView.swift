@@ -24,9 +24,13 @@ struct PlacesView: View {
     @State private var position: MapCameraPosition = .automatic
     @State private var selected: PlaceSummary?
     @State private var list = false
-    private var located: [Expense] { model.visibleExpenses.filter { $0.place != nil } }
-    private var summaries: [PlaceSummary] { PlaceSummary.grouped(model.visibleExpenses) }
-    private var missing: Int { model.visibleExpenses.count - located.count }
+    private var located: [Expense] {
+        model.visibleExpenses.filter { !model.isPlanned($0) && $0.place != nil }
+    }
+    private var summaries: [PlaceSummary] {
+        PlaceSummary.grouped(model.visibleExpenses.filter { !model.isPlanned($0) })
+    }
+    private var missing: Int { model.visibleExpenses.filter { !model.isPlanned($0) }.count - located.count }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -130,6 +134,7 @@ struct PlacesView: View {
             }.frame(maxWidth: .infinity, alignment: .leading).padding(20).background(LedgerTheme.cream)
         }.background(LedgerTheme.cream).navigationTitle("Places").navigationBarTitleDisplayMode(.inline)
             .onAppear { fitPurchases() }
+            .onChange(of: model.referenceDate) { _, _ in fitPurchases() }
             .onChange(of: model.visibleExpenses) { _, _ in fitPurchases() }
             .sheet(item: $selected) { summary in
                 NavigationStack {

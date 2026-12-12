@@ -20,8 +20,10 @@ struct LedgerFeatureIntegrationTests {
             ],
             "budgets": [ExpenseRules.monthKey(date): 50_000],
         ]
-        let url = folder.appending(path: "ledger.json")
-        try JSONSerialization.data(withJSONObject: oldArchive).write(to: url)
+        let url = folder.appending(path: "ledger.sqlite")
+        let legacyURL = folder.appending(path: "ledger.json")
+        let original = try JSONSerialization.data(withJSONObject: oldArchive)
+        try original.write(to: legacyURL)
         let store = ExpenseStore(url: url)
         let model = LedgerViewModel(store: store)
         await model.load()
@@ -35,15 +37,14 @@ struct LedgerFeatureIntegrationTests {
         await reopened.load()
         #expect(reopened.expenses == model.expenses)
         #expect(reopened.categoryBudgets == [.food: 15_000])
-        let archive = try #require(
-            JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any])
-        #expect(archive["version"] as? Int == 2)
+        #expect(try Data(contentsOf: legacyURL) == original)
+        #expect(try Data(contentsOf: url).prefix(16) == Data("SQLite format 3\0".utf8))
     }
 
     @Test @MainActor func limitsAreIndependentAndCopyDoesNotCountThemAsSpending() async throws {
         let folder = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: folder) }
-        let model = LedgerViewModel(store: ExpenseStore(url: folder.appending(path: "ledger.json")))
+        let model = LedgerViewModel(store: ExpenseStore(url: folder.appending(path: "ledger.sqlite")))
         await model.load()
         #expect(await model.setMonthlyBudget(overall: 50_000, categories: [.food: 10_000, .home: 20_000]))
         let previous = model.month
@@ -64,7 +65,7 @@ struct LedgerFeatureIntegrationTests {
     @Test @MainActor func confirmedPaymentAndOccurrenceAdvancePersistTogether() async throws {
         let folder = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: folder) }
-        let store = ExpenseStore(url: folder.appending(path: "ledger.json"))
+        let store = ExpenseStore(url: folder.appending(path: "ledger.sqlite"))
         let model = LedgerViewModel(store: store)
         await model.load()
         #expect(await model.setMonthlyBudget(overall: 50_000, categories: [.home: 25_000]))
@@ -91,7 +92,7 @@ struct LedgerFeatureIntegrationTests {
     @Test @MainActor func skipPauseAndFailedPaymentNeverInventSpending() async throws {
         let folder = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: folder) }
-        let model = LedgerViewModel(store: ExpenseStore(url: folder.appending(path: "ledger.json")))
+        let model = LedgerViewModel(store: ExpenseStore(url: folder.appending(path: "ledger.sqlite")))
         await model.load()
         let today = Calendar.current.startOfDay(for: .now)
         let bill = RecurringBill(
@@ -107,12 +108,13 @@ struct LedgerFeatureIntegrationTests {
         #expect(await model.setBillPaused(paused, isPaused: false))
         let resumed = try #require(model.bills.first)
         let history = model.billSettlements
-        try FileManager.default.removeItem(at: folder)
-        try Data().write(to: folder)
-        #expect(await model.markBillPaid(resumed, cents: 3000, date: today) == false)
-        #expect(model.bills.first == resumed)
-        #expect(model.billSettlements == history)
-        #expect(model.expenses.isEmpty)
+        let readOnly = LedgerViewModel(
+            store: ExpenseStore(url: folder.appending(path: "ledger.sqlite"), readOnly: true))
+        await readOnly.load()
+        #expect(await readOnly.markBillPaid(resumed, cents: 3000, date: today) == false)
+        #expect(readOnly.bills.first == resumed)
+        #expect(readOnly.billSettlements == history)
+        #expect(readOnly.expenses.isEmpty)
     }
     @Test func nonGregorianMonthKeysIdentifyDistinctPeriods() throws {
         var calendar = Calendar(identifier: .islamicCivil)
@@ -154,20 +156,18 @@ struct LedgerFeatureIntegrationTests {
             calendar: calendar)
         let settlement = BillSettlement(
             id: bill.occurrenceID, billID: bill.id, dueDate: day, expenseID: expense.id)
-        let url = folder.appending(path: "ledger.json")
+        let url = folder.appending(path: "ledger.sqlite")
         try await ExpenseStore(url: url).save(
             LedgerSnapshot(expenses: [expense], bills: [bill], billSettlements: [settlement], timeZone: zone))
-        let archive = try #require(
-            JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any])
-        for (collection, fields) in [
-            ("expenses", ["day"]), ("bills", ["anchorDay", "nextDueDay"]), ("billSettlements", ["dueDay"]),
-        ] {
-            let record = try #require((archive[collection] as? [[String: Any]])?.first)
-            for field in fields {
-                let components = try #require(record[field] as? [String: Int])
-                #expect(components["day"] == 1 && components["month"] == 12 && components["year"] == 2026)
-            }
-        }
+        let reopened = try await ExpenseStore(url: url).load()
+        let expected = DateComponents(year: 2026, month: 12, day: 1)
+        let current = Calendar(identifier: .gregorian)
+        let dates =
+            reopened.expenses.map(\.date) + reopened.bills.flatMap { [$0.anchorDate, $0.nextDueDate] }
+            + reopened.billSettlements.map(\.dueDate)
+        #expect(dates.count == 4)
+        for date in dates { #expect(current.dateComponents([.year, .month, .day], from: date) == expected) }
+        #expect(!FileManager.default.fileExists(atPath: folder.appending(path: "ledger.json").path))
     }
 
 }

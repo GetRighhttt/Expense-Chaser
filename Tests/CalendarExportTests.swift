@@ -75,7 +75,7 @@ struct CalendarExportTests {
         let settings = CalendarSettingsViewModel(preferences: preferences, writer: writer)
         await settings.setEnabled(true)
         let ledger = LedgerViewModel(
-            store: ExpenseStore(url: folder.appending(path: "ledger.json")), calendarExport: settings)
+            store: ExpenseStore(url: folder.appending(path: "ledger.sqlite")), calendarExport: settings)
         await ledger.load()
         var expense = Expense(
             title: "Coffee", cents: 499, date: Calendar.current.startOfDay(for: .now), category: .food)
@@ -91,7 +91,7 @@ struct CalendarExportTests {
         #expect(await ledger.save(another))
         #expect(ledger.expenses.contains(another))
         #expect(ledger.calendarNotice != nil)
-        let reopened = try await ExpenseStore(url: folder.appending(path: "ledger.json")).load()
+        let reopened = try await ExpenseStore(url: folder.appending(path: "ledger.sqlite")).load()
         #expect(reopened.expenses.contains(another))
     }
 }

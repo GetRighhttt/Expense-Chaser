@@ -72,7 +72,15 @@ struct ExpenseEditorView: View {
                             }
                         }
                     }
-                    DatePicker("Date", selection: $date, in: ...Date.now, displayedComponents: .date)
+                    DatePicker("Date", selection: $date, displayedComponents: .date).accessibilityIdentifier(
+                        "expenseDate")
+                    if model.isFutureDate(date) {
+                        Label("Planned expense", systemImage: "calendar.badge.clock").font(
+                            .subheadline.weight(.semibold)
+                        ).foregroundStyle(LedgerTheme.copper)
+                        Text("This amount enters your spending totals automatically on the selected date.")
+                            .font(.caption).foregroundStyle(.secondary)
+                    }
                     Button {
                         amountFocused = false
                         choosingPlace = true
@@ -92,7 +100,9 @@ struct ExpenseEditorView: View {
                     }
                     if let error = model.error { Text(error).font(.footnote).foregroundStyle(.red) }
                     LedgerPrimaryButton(
-                        title: model.isSaving ? "Cashing…" : "Save expense", symbol: "checkmark"
+                        title: model.isSaving
+                            ? "Cashing…" : model.isFutureDate(date) ? "Save plan" : "Save expense",
+                        symbol: "checkmark"
                     ) { save() }.disabled(model.isSaving)
                 }.padding(24)
             }.scrollDismissesKeyboard(.interactively).background(LedgerTheme.cream)

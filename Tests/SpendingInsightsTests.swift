@@ -106,7 +106,7 @@ struct SpendingInsightsTests {
     @Test @MainActor func presentationAndDrillDownRecalculateAfterEditing() async throws {
         let folder = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: folder) }
-        let ledger = LedgerViewModel(store: ExpenseStore(url: folder.appending(path: "ledger.json")))
+        let ledger = LedgerViewModel(store: ExpenseStore(url: folder.appending(path: "ledger.sqlite")))
         await ledger.load()
         let now = try date(2026, 6, 12)
         ledger.month = now

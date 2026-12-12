@@ -27,6 +27,14 @@ enum ExpenseRules {
         !expense.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && expense.cents > 0
             && expense.cents <= maximumCents && expense.date.timeIntervalSinceReferenceDate.isFinite
     }
+    static func isPlanned(_ expense: Expense, asOf date: Date = .now, calendar: Calendar = .current) -> Bool {
+        calendar.compare(expense.date, to: date, toGranularity: .day) == .orderedDescending
+    }
+    static func actual(_ expenses: [Expense], asOf date: Date = .now, calendar: Calendar = .current)
+        -> [Expense]
+    {
+        expenses.filter { !isPlanned($0, asOf: date, calendar: calendar) }
+    }
     static func total(_ expenses: [Expense]) -> Int { expenses.reduce(0) { $0 + $1.cents } }
     static func monthKey(_ month: Date, calendar: Calendar = .current) -> String {
         let parts = calendar.dateComponents([.era, .year, .month, .isLeapMonth], from: month)

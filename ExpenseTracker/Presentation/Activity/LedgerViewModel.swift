@@ -14,7 +14,9 @@ final class LedgerViewModel {
     private(set) var lastDeleted: Expense?
     var error: String?
     var calendarNotice: String?
-    var month = Calendar.current.startOfDay(for: .now)
+    var month: Date
+    private(set) var referenceDate: Date
+    private let now: () -> Date
     var query = ""
     var category: ExpenseCategory?
     let currency = "USD"
@@ -23,22 +25,58 @@ final class LedgerViewModel {
     private let store: ExpenseStore
     private let calendarExport: (any ExpenseCalendarExporting)?
 
-    init(store: ExpenseStore = ExpenseStore(), calendarExport: (any ExpenseCalendarExporting)? = nil) {
+    init(
+        store: ExpenseStore = ExpenseStore(), calendarExport: (any ExpenseCalendarExporting)? = nil,
+        now: @escaping () -> Date = { .now }
+    ) {
+        self.now = now
+        let today = Calendar.current.startOfDay(for: now())
+        referenceDate = today
+        month = today
         self.store = store
         self.calendarExport = calendarExport
     }
-    var monthExpenses: [Expense] {
-        ExpenseRules.inMonth(expenses, month: month).sorted { $0.date > $1.date }
+    var actualExpenses: [Expense] { ExpenseRules.actual(expenses, asOf: referenceDate) }
+    var monthEntries: [Expense] { ExpenseRules.inMonth(expenses, month: month).sorted { $0.date > $1.date } }
+    var monthExpenses: [Expense] { ExpenseRules.actual(monthEntries, asOf: referenceDate) }
+    var plannedMonthExpenses: [Expense] { monthEntries.filter { isPlanned($0) } }
+    func isPlanned(_ expense: Expense) -> Bool { ExpenseRules.isPlanned(expense, asOf: referenceDate) }
+    func isFutureDate(_ date: Date) -> Bool {
+        Calendar.current.compare(date, to: referenceDate, toGranularity: .day) == .orderedDescending
+    }
+    var availableMonths: [Date] {
+        LedgerMonths.available(
+            expenses: expenses, bills: bills,
+            budgetKeys: Array(Set(budgets.keys).union(categoryBudgetLimits.keys)), today: referenceDate)
+    }
+    var previousMonth: Date? {
+        let start = Calendar.current.dateInterval(of: .month, for: month)?.start ?? month
+        return availableMonths.last { $0 < start }
+    }
+    var nextMonth: Date? {
+        let start = Calendar.current.dateInterval(of: .month, for: month)?.start ?? month
+        return availableMonths.first { $0 > start }
+    }
+    func goToPreviousMonth() { if let previousMonth { month = previousMonth } }
+    func goToNextMonth() { if let nextMonth { month = nextMonth } }
+    func refreshDate() {
+        let current = Calendar.current.startOfDay(for: now())
+        if !Calendar.current.isDate(current, equalTo: referenceDate, toGranularity: .month),
+            Calendar.current.isDate(month, equalTo: referenceDate, toGranularity: .month)
+        {
+            month = current
+        }
+        referenceDate = current
     }
     var visibleExpenses: [Expense] {
-        monthExpenses.filter { expense in
+        monthEntries.filter { expense in
             (category == nil || expense.category == category)
                 && (query.isEmpty || expense.title.localizedCaseInsensitiveContains(query)
                     || expense.place?.name.localizedCaseInsensitiveContains(query) == true)
         }
     }
     var total: Int { ExpenseRules.total(monthExpenses) }
-    var filteredTotal: Int { ExpenseRules.total(visibleExpenses) }
+    var filteredTotal: Int { ExpenseRules.total(ExpenseRules.actual(visibleExpenses, asOf: referenceDate)) }
     var monthKey: String { ExpenseRules.monthKey(month) }
     var budget: Int? { budgets[monthKey] }
     var categoryBudgets: [ExpenseCategory: Int] { categoryBudgetLimits[monthKey] ?? [:] }
@@ -80,6 +118,9 @@ final class LedgerViewModel {
             next.append(expense)
         }
         guard await persist(expenses: next, budgets: budgets) else { return false }
+        if isNew && isPlanned(expense) {
+            month = Calendar.current.dateInterval(of: .month, for: expense.date)?.start ?? expense.date
+        }
         if isNew && exportToCalendar {
             calendarNotice = calendarExport?.exportNewExpense(expense, currency: currency)
         }

@@ -38,7 +38,7 @@ SwiftUI views render Observation-backed ViewModels. Domain code owns money, budg
 | Area | Implementation |
 | --- | --- |
 | UI and state | SwiftUI, Observation, MVVM |
-| Storage | Atomic JSON writes, integer cents, civil dates |
+| Storage | Core Data / SQLite, integer cents, civil dates |
 | Native tools | Swift Charts, MapKit, CalendarKit, EventKit |
 | Feedback | SwiftUI motion, AVFoundation audio, UIKit haptics |
 | Tests | Swift Testing and XCTest UI tests |
@@ -61,6 +61,6 @@ Select the `ExpenseTracker` scheme, choose your development team, and run on an 
 swift test
 ```
 
-The core suite has 33 passing tests. Physical-iPhone checks cover expense persistence, bill payments, category budgets, insight drill-downs, maps, and larger text. See the [engineering notes](docs/ENGINEERING.md) for build commands, calendar behavior, and remaining checks. Earlier dark-mode captures are in [media](media).
+The core suite has 37 passing tests. Physical-iPhone checks cover expense persistence, bill payments, category budgets, insight drill-downs, maps, and larger text. See the [engineering notes](docs/ENGINEERING.md) for build commands, calendar behavior, and remaining checks. Earlier dark-mode captures are in [media](media).
 
 Questions and feedback: stefanbusiness95@gmail.com

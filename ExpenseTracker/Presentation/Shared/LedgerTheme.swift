@@ -121,16 +121,20 @@ struct MonthHeader: View {
     }
     private var monthControls: some View {
         HStack(spacing: 0) {
-            Button {
-                model.shiftMonth(-1)
-            } label: {
-                Image(systemName: "chevron.left").frame(minWidth: 44, minHeight: 44)
-            }.accessibilityLabel("Previous month")
-            Button {
-                model.shiftMonth(1)
-            } label: {
-                Image(systemName: "chevron.right").frame(minWidth: 44, minHeight: 44)
-            }.accessibilityLabel("Next month")
+            if model.previousMonth != nil {
+                Button {
+                    model.goToPreviousMonth()
+                } label: {
+                    Image(systemName: "chevron.left").frame(minWidth: 44, minHeight: 44)
+                }.accessibilityLabel("Previous month")
+            }
+            if model.nextMonth != nil {
+                Button {
+                    model.goToNextMonth()
+                } label: {
+                    Image(systemName: "chevron.right").frame(minWidth: 44, minHeight: 44)
+                }.accessibilityLabel("Next month")
+            }
         }
     }
 }
@@ -147,7 +151,11 @@ struct ExpenseRow: View {
                 expense.category.color.opacity(0.10), in: RoundedRectangle(cornerRadius: 15))
             VStack(alignment: .leading, spacing: 4) {
                 Text(expense.title).font(.subheadline.weight(.semibold)).foregroundStyle(.primary)
-                Text(expense.place?.name ?? expense.category.title).font(.caption).foregroundStyle(
+                Text(
+                    model.isPlanned(expense)
+                        ? "Planned · \(expense.place?.name ?? expense.category.title)"
+                        : (expense.place?.name ?? expense.category.title)
+                ).font(.caption).foregroundStyle(
                     .secondary)
             }
             Spacer(minLength: 8)

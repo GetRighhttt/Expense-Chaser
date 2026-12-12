@@ -21,6 +21,14 @@ struct ActivityView: View {
                         Spacer()
                         PennyView(size: 55).rotationEffect(.degrees(-14)).padding(.bottom, 2)
                     }
+                    if !model.plannedMonthExpenses.isEmpty {
+                        Label(
+                            "\(model.money(ExpenseRules.total(model.plannedMonthExpenses))) planned",
+                            systemImage: "calendar.badge.clock"
+                        ).font(.subheadline.weight(.medium)).foregroundStyle(LedgerTheme.copper)
+                        Text("Planned amounts enter spending totals on their scheduled dates.").font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
                     Button {
                         showBudget = true
                     } label: {
@@ -61,7 +69,7 @@ struct ActivityView: View {
                     HStack {
                         Text("THE LITTLE THINGS ADD UP").font(.caption2.weight(.semibold)).tracking(1.5)
                         Spacer()
-                        Text("\(model.monthExpenses.count) entries").font(.caption)
+                        Text("\(model.monthEntries.count) entries").font(.caption)
                     }.foregroundStyle(.secondary)
                 }.padding(.vertical, 12)
             }.listRowBackground(Color.clear).listRowSeparator(.hidden)
@@ -79,15 +87,15 @@ struct ActivityView: View {
                 Section {
                     ContentUnavailableView {
                         Label(
-                            model.monthExpenses.isEmpty ? "A fresh page" : "No matching expenses",
+                            model.monthEntries.isEmpty ? "A fresh page" : "No matching expenses",
                             systemImage: "leaf")
                     } description: {
                         Text(
-                            model.monthExpenses.isEmpty
+                            model.monthEntries.isEmpty
                                 ? "Start with your next coffee, grocery run, or little treat."
                                 : "Try another category or search.")
                     } actions: {
-                        if model.monthExpenses.isEmpty {
+                        if model.monthEntries.isEmpty {
                             Button("Add your first expense", action: add).buttonStyle(.borderedProminent)
                         } else {
                             Button("Clear filters") {
@@ -103,7 +111,10 @@ struct ActivityView: View {
                         .listRowBackground(Color.clear)
                 }
                 ForEach(model.groupedExpenses, id: \.date) { group in
-                    Section(group.date.formatted(date: .abbreviated, time: .omitted)) {
+                    Section(
+                        (model.isFutureDate(group.date) ? "Planned · " : "")
+                            + group.date.formatted(date: .abbreviated, time: .omitted)
+                    ) {
                         ForEach(group.expenses) { expense in
                             Button {
                                 editing = expense

@@ -33,7 +33,7 @@ struct ExpenseTrackerApp: App {
                 calendarSettings = calendar
                 _model = State(
                     initialValue: LedgerViewModel(
-                        store: ExpenseStore(url: folder.appending(path: "ledger.json")),
+                        store: ExpenseStore(url: folder.appending(path: "ledger.sqlite")),
                         calendarExport: calendar))
                 return
             }
@@ -111,8 +111,12 @@ struct LedgerRootView: View {
         }
         .background(LedgerTheme.cream.ignoresSafeArea())
         .task { await model.load() }
+        .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged)) { _ in
+            model.refreshDate()
+        }
         .onReceive(NotificationCenter.default.publisher(for: .NSSystemTimeZoneDidChange)) { _ in
             model.synchronizeTimeZone()
+            model.refreshDate()
         }
         .task(id: saved) {
             guard saved else { return }
@@ -123,6 +127,7 @@ struct LedgerRootView: View {
         .onChange(of: scenePhase) { _, phase in
             if phase == .active {
                 model.synchronizeTimeZone()
+                model.refreshDate()
                 calendarSettings.refreshAuthorization()
             }
             if phase != .active {

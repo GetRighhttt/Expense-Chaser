@@ -21,7 +21,9 @@ let package = Package(
                 "Presentation/Activity/ActivityView.swift", "Presentation/Activity/ExpenseEditorView.swift",
             ],
             sources: [
-                "Domain", "Data/ExpenseStore.swift", "Presentation/Calendar/CalendarSettingsViewModel.swift",
+                "Domain", "Data/ExpenseStore.swift", "Data/CoreDataLedger.swift",
+                "Data/LedgerCoreDataModel.swift", "Data/LegacyLedgerArchive.swift",
+                "Presentation/Calendar/CalendarSettingsViewModel.swift",
                 "Presentation/Activity/LedgerViewModel.swift",
                 "Presentation/Insights/InsightsViewModel.swift",
             ]

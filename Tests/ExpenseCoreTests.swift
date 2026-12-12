@@ -29,7 +29,7 @@ struct ExpenseCoreTests {
     @Test @MainActor func ledgerPersistsEditsAndUndoWithoutDuplicates() async throws {
         let folder = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: folder) }
-        let store = ExpenseStore(url: folder.appending(path: "ledger.json"))
+        let store = ExpenseStore(url: folder.appending(path: "ledger.sqlite"))
         let model = LedgerViewModel(store: store)
         await model.load()
         #expect(model.expenses.isEmpty)
@@ -56,7 +56,7 @@ struct ExpenseCoreTests {
         let folder = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: folder) }
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        let url = folder.appending(path: "ledger.json")
+        let url = folder.appending(path: "ledger.sqlite")
         let original = Data("broken data".utf8)
         try original.write(to: url)
         let model = LedgerViewModel(store: ExpenseStore(url: url))
@@ -73,10 +73,11 @@ struct ExpenseCoreTests {
     @Test @MainActor func failedWriteDoesNotPublishUnsavedExpense() async throws {
         let folder = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: folder) }
-        let model = LedgerViewModel(store: ExpenseStore(url: folder.appending(path: "ledger.json")))
+        let url = folder.appending(path: "ledger.sqlite")
+        _ = try await ExpenseStore(url: url).load()
+        let model = LedgerViewModel(store: ExpenseStore(url: url, readOnly: true))
         await model.load()
-        // Block directory creation only after a successful empty-ledger load.
-        try Data().write(to: folder)
+        #expect(model.phase == .ready)
         #expect(
             await model.save(
                 Expense(

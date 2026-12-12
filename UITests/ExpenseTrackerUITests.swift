@@ -14,6 +14,8 @@ final class ExpenseTrackerUITests: XCTestCase {
         app.buttons["Take a look"].tap()
         app.buttons["Start tracking"].tap()
         XCTAssertTrue(app.buttons["Add expense"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["Previous month"].exists)
+        XCTAssertFalse(app.buttons["Next month"].exists)
         capture("03-empty-ledger")
         app.buttons["Add expense"].tap()
         let amount = app.textFields["expenseAmount"]
