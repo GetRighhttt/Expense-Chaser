@@ -1,59 +1,43 @@
-# Expense Tracker 1.0.0 release guide
+# Expense Chaser 1.0.0 release guide
 
-Release evidence is complete and public policy/support text is verified. App Store Connect upload, processing, listing saves and submission have not started. Keep the Chrome workflow separate from the verified evidence below.
+**Not submitted. Stop before Submit so Stefan can review.**
 
-## Candidate
+## Current candidate
 
-| Item | Verified value |
-| --- | --- |
-| Version / local build | **1.0.0 (1)**; confirm build availability when creating/selecting the App Store record |
-| Bundle / team | `com.stefanbayne.expensetracker` / `5P5T7XT5P2` |
-| Source | `c0872e92bc1440784a2bb69e767bcc9d06826adc` on `master` |
-| Toolchain | Xcode 27.2, iOS 27.2 SDK, iOS 18 minimum |
-| Target | iPhone-only; portrait. iPad compatibility-window QA is separate from native iPad support |
-| Archive | `build/releases/1.0.0/ExpenseTracker-1.0.0-1.xcarchive` |
-| Distribution IPA | `build/releases/1.0.0/distribution/ExpenseTracker.ipa` |
-| Signing | Development-signed archive and Apple Distribution IPA; export and strict signature verification passed |
-| App Store Connect | Earlier read-only app-list check found no Expense Tracker record. No app record, build upload or submission was created by this release workflow |
+- Public name: **Expense Chaser**. Subtitle: **Everyday spending, simplified**.
+- Version **1.0.0 (2)**, source **cff979703bd6d4941594cc1dccd0ee66d5526c91**. Rename source `b65d944`; build 2 adds the approved penny/train app icon and build number.
+- Bundle ID `com.stefanbayne.expensetracker`, team `5P5T7XT5P2`; existing storage identifiers preserved.
+- iPhone-only, portrait, iOS 18+, USD. Xcode 27.2 / iOS 27.2 SDK.
+- Archive: `build/releases/1.0.0/ExpenseChaser-1.0.0-2.xcarchive`.
+- Local Apple Distribution IPA: `build/releases/1.0.0/chaser-build2-distribution/ExpenseTracker.ipa`. Strict signature verification passed.
+- [Artifact identities](archive.json). Prior build 1 metadata is retained in archive-build1.json.
 
-[Artifact identities and SHA-256 hashes](archive.json). Archives, logs and raw device recordings are preserved in the ignored local `build/releases/1.0.0/` directory. The final reviewer clip and nonpersonal screenshots are committed with the release documents.
+## App Store Connect state
 
-## Evidence
+[Expense Chaser version draft](https://appstoreconnect.apple.com/apps/6846503178/distribution/ios/version/inflight), app ID **6846503178**.
 
-| Check | Result |
-| --- | --- |
-| Core tests | **51 tests / 9 suites passed**, including persistence, dates, recurrence, budgets, scanner permission/cancellation state, candidate selection and real Vision OCR |
-| Final physical Release QA | **3 tests passed, 0 failures, 0 skips**: new expense/save/relaunch, live Calendar denial/grant/export/persistence/restored off, and scanner manual review into an unsaved draft |
-| Live camera capture | Stefan confirmed that photographing the supplied sample recognized **TOTAL USD 11.87** and **Use amount** filled **11.87** |
-| Monthly scenes | All 12 distinct assets packaged; selected-month UI walkthrough and independent visual audit passed, including January’s crown and December snow |
-| Store media | Refreshed medium 1206 × 2622 and large 1320 × 2868 iPhone sets, nine each; no alpha; independent visual audits passed |
-| iPad compatibility | Refreshed nine-screen workflow and visual audit passed on iPad Pro 13-inch (M5) simulator / iPadOS 27.0, portrait compatibility window |
-| Policies / notices | Privacy, support and CalendarKit MIT acknowledgment bundled offline; public sources linked below |
-| Formatting | Final Swift-format and whitespace checks passed |
-| VoiceOver | Confirmed **off** at Stefan’s request. Automatic speech QA is opt-in; complete VoiceOver coverage is not claimed |
+- Approved name and subtitle saved. Finance primary category, Productivity secondary, content-rights answer saved after Stefan’s confirmation. Age rating 4+.
+- Description, promotional text, keywords, support URL, copyright, version and reviewer contact saved. Sign-in required off.
+- Seven store screenshots uploaded. [Media notes](screenshots/README.md).
+- Privacy response prepared and publishing confirmed by Stefan. Final published state should be rechecked with the restored browser connection.
+- Free launch. Stefan changed availability to **all 175 countries/regions**. Mac and Vision Pro opt-ins were turned off for this iPhone release. Regional security/AIGC entries showed Active at the last read.
+- Build 1 processed and was selected before the icon change. **Build 2 upload succeeded and entered processing; its processing and replacement selection are not yet verified in the browser.**
+- Default automatic release after approval was selected. No Add for Review or Submit action performed.
 
-Physical device: **iPhone 17 Pro, iOS 27.3 RC (24C65)**. Normal ledger was inspected empty before release testing. Subsequent normal-app records are clearly labeled review samples. QA added 1¢ Calendar probe copies; these independent calendar copies are not removed by deleting their ledger entries.
+## Remaining before Stefan’s Submit review
 
-[Detailed QA record](qa/README.md) · [Media provenance](screenshots/README.md) · [Monthly app captures](qa/months) · [Twelve artwork variants and prompts](../../../design/header/months/README.md)
+Computer-use automation disconnected and remains unavailable despite reconnect/reset attempts. Complete these saved-draft actions when restored:
 
-## Reviewer and listing package
+1. Verify build 2 processed, replace selected build 1 with build 2 and save.
+2. Paste [reviewer notes](reviewer-notes.md) and attach [the build 2 physical clip](video/Expense-Chaser-App-Review-1.0.0-2-iPhone.mp4). Save and verify both.
+3. Recheck screenshots, privacy label, pricing/availability, regional declarations and automatic-release setting against the saved state.
+4. Run Apple’s Add for Review validation, resolve any remaining required fields, and **stop before Submit for Review** for Stefan.
 
-- [Listing copy](listing.md), [promotional kit](promo.md), [reviewer notes](reviewer-notes.md).
-- [Physical reviewer video](video/Expense-Tracker-App-Review-1.0.0-1-iPhone.mp4). Final export is portrait, silent and trimmed to remove incidental phone home-screen footage. Opening, save, visible result, relaunch result, navigation and ending were inspected. Video identity and exact edits are recorded in [video notes](video/README.md).
-- [Public privacy policy](https://github.com/GetRighhttt/Expense-Tracker-iOS/blob/master/docs/privacy-policy.md) and [support](https://github.com/GetRighhttt/Expense-Tracker-iOS/blob/master/docs/support.md). Support contact: **stefanbusiness95@gmail.com**.
-- In-app Settings provides offline Privacy policy, Help, Contact support and Acknowledgments.
+## Verification
 
-The photo scanner is optional and on-device. It suggests USD amounts only, identifies totals versus subtotal/tax/tip/payment/change, requires review and never saves an expense automatically. Captured photos are discarded rather than attached to records. Core expense entry remains available without camera permission or internet; merchant search and map content need internet.
+51 core tests / 9 suites passed after rename. Two physical renamed Release checks passed (expense save/relaunch and scanner review); final build 2 archived-candidate main-flow recording passed. Device: physical iPhone 17 Pro / iOS 27.3 RC (24C65). The ledger contains clearly labeled review samples. Complete VoiceOver coverage is not claimed and VoiceOver remains off at Stefan’s request.
 
-## Chrome / App Store Connect checklist
-
-1. Create or verify the correct app record and bundle ID; confirm the next unused build for version 1.0.0. Inspect existing account agreements, pricing and availability rather than assuming them.
-2. Upload and validate the distribution candidate, wait for processing and verify the selected build. Local export does not establish Apple upload acceptance.
-3. Save the listing, public support/privacy URLs, screenshot slots, age-rating/content-rights answers and App Privacy response. Proposed App Privacy: Data Not Collected, consistent with on-device processing and Apple’s framework guidance.
-4. Save reviewer notes and attach the verified physical video in **App Review Information → Attachment**. Confirm the attachment is saved and the selected build matches the recording.
-5. Default release mode is **Automatically release this version** after approval. Verify this setting before any authorized submission.
-
-No Chrome submission steps have been performed by the parent release thread. A separate implementation thread made an earlier read-only app-list check and reported no matching record.
+The prior candidate’s 12 monthly scenes, scanner OCR/live camera, Calendar permission/export and iPad compatibility evidence remains in [QA](qa/README.md). Build 2 changes only branding and the icon. See [video notes](video/README.md), [listing](listing.md), [promo kit](promo.md), [privacy](../../privacy-policy.md) and [support](../../support.md).
 
 ## Implementation review
 

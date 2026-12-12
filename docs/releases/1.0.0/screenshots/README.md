@@ -1,3 +1,7 @@
+# Expense Chaser store upload — December 12, 2026
+
+Seven `iphone-medium` frames were uploaded in the order Activity, Add expense, Calendar, Budgets, Insights, Places, Bills. All seven were inspected again: no previous app name is visible, and build 2’s icon/branding changes do not alter those screens. The earlier Settings/Introduction captures remain historical QA; Introduction is not a store upload.
+
 # Version 1.0.0 store screenshots
 
 Nine full-screen, opaque PNGs per iPhone size, using an isolated illustrative ledger:

@@ -2,6 +2,7 @@
 
 ## 1.0.0 — release preparation, December 12, 2026
 
+- Added the approved penny-and-train close-up app icon for build 2.
 - Renamed the public app to Expense Chaser, including onboarding, permission prompts, Calendar copy attribution, help, privacy and release copy.
 
 - Prepared App Store copy, reviewer positioning and a promotional kit around lightweight everyday expense tracking.

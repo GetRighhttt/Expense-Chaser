@@ -1,27 +1,27 @@
 {
-  "filename": "Expense-Tracker-App-Review-1.0.0-1-iPhone.mp4",
-  "durationSeconds": 37.58,
+  "filename": "Expense-Chaser-App-Review-1.0.0-2-iPhone.mp4",
+  "durationSeconds": 38.4,
   "width": 884,
   "height": 1920,
-  "fps": 60,
   "hasAudio": false,
-  "bytes": 13366640,
-  "sha256": "43ddf0e860464a34351de481173e64b4052259e2dcb19eddf5e2bd7a0de4d3f1",
-  "sourceCommit": "c0872e92bc1440784a2bb69e767bcc9d06826adc",
+  "bytes": 15659061,
+  "sha256": "f15c4f9111eb168a0faa765eefd296df5a43bcfa3330458852a93c7428524843",
+  "sourceCommit": "cff979703bd6d4941594cc1dccd0ee66d5526c91",
   "version": "1.0.0",
-  "build": "1",
+  "build": "2",
   "device": "Physical iPhone 17 Pro",
   "OS": "iOS 27.3 RC (24C65)",
   "rawRangesSeconds": [
     [
-      1.4,
-      24.55
+      4.0,
+      27.0
     ],
     [
-      26.5,
-      40.9
+      29.0,
+      44.4
     ]
   ],
-  "rawPrivatePath": "build/releases/1.0.0/raw-device-recordings/reviewer-raw.mp4",
-  "audit": "Parent and independent implementation agent inspected app-only opening, edit join, entry/save, visible row before/after relaunch, navigation and ending. No readable Home/health widgets in final clip."
+  "rawSource": "build/releases/1.0.0/raw-device-recordings/chaser-reviewer-build2-raw.mp4",
+  "attachmentStatus": "Not attached; browser automation disconnected.",
+  "inspection": "Exact-frame checks passed at opening, save, edit join before/after relaunch, navigation and ending. Home-screen segments excluded."
 }

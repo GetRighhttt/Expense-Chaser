@@ -1,4 +1,4 @@
-# App Review notes — Expense Chaser 1.0.0 (1)
+# App Review notes — Expense Chaser 1.0.0 (2)
 
 Expense Chaser is a lightweight personal expense ledger for iPhone users who want to record purchases and see where the month stands. It stores the ledger on-device and records USD amounts. No sign-in, bank connection, API key, subscription or in-app purchase is required.
 
@@ -10,9 +10,9 @@ Core ledger and scanning features work offline. Merchant search/map tiles requir
 
 ## Physical walkthrough attachment
 
-Attach **Expense-Tracker-App-Review-1.0.0-1-iPhone.mp4** in App Review Information → Attachment, then verify it is saved before submission. The local file is in `docs/releases/1.0.0/video/`.
+Attach **Expense-Chaser-App-Review-1.0.0-2-iPhone.mp4** in App Review Information → Attachment, then verify it is saved before submission. The local file is in `docs/releases/1.0.0/video/`.
 
-Recorded on a **physical iPhone 17 Pro, iOS 27.3 RC (24C65)** running the development-signed **Release archive 1.0.0 (1)** from source `c0872e9`, matching the exported App Store candidate’s source/resources. The video shows launch/Activity, entering and saving **Review coffee D5469584 — $4.99**, its visible row before and after relaunch, Calendar, Insights, Places and Settings. Incidental phone home transitions were trimmed; app launch/loading and before/after results remain. The video is silent and uses nonpersonal test records. Live camera recognition and Calendar permission checks were verified separately from this main-flow clip.
+Recorded on a **physical iPhone 17 Pro, iOS 27.3 RC (24C65)** running the development-signed **Release archive 1.0.0 (2)** from source `cff9797`, matching the exported App Store candidate’s source/resources. The video opens on Activity and shows, entering and saving **Review coffee E0796C9B — $4.99**, its visible row before and after relaunch, Calendar, Insights, Places and Settings. Incidental phone home transitions were trimmed; app launch/loading and before/after results remain. The video is silent and uses nonpersonal test records. Live camera recognition and Calendar permission checks were verified separately on the earlier candidate; build 2 changes only branding and the icon. The final archive main-flow walkthrough passed on the physical device.
 
 Support: stefanbusiness95@gmail.com
 

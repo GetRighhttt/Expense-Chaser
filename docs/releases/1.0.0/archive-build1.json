@@ -1,0 +1,27 @@
+{
+  "sourceCommit": "c0872e92bc1440784a2bb69e767bcc9d06826adc",
+  "archive": "/Users/stefanbayne/XcodeProjects/Expense-Tracker/build/releases/1.0.0/ExpenseTracker-1.0.0-1.xcarchive",
+  "version": "1.0.0",
+  "build": "1",
+  "bundleID": "com.stefanbayne.expensetracker",
+  "SDK": "iphoneos27.2",
+  "cameraUsage": "When you choose Open Camera, Expense Tracker reads receipt or price-tag amounts on your device. Photos are discarded after scanning and are not saved or uploaded.",
+  "candidateStatus": "Ready for App Store Connect workflow; all local archive/export, physical QA, user live-camera confirmation and media audits completed. No upload or submission.",
+  "signing": "Development-signed archive; Apple Distribution-signed IPA. Strict codesign verification passed for exported final candidate. Upload validation/processing not performed.",
+  "layout": "Spending total first, complete seasonal scene centered at maximum width280pt; selected month determines scene.",
+  "files": {
+    "ExpenseTracker": "c4cfe7844047f16502f911a8d5d8748d46bd98f60f46a47777b387d618c08469",
+    "PrivacyInfo.xcprivacy": "3e4a93cbe86acef7dd7e063a28c849992f556e7f52cadc5f37c1e8b0e1b54686",
+    "PrivacyPolicy.md": "ce0c19b38163be9ffa1f9eaa0102b83fb01b1110dcb2bca8ac9d953511033c3b",
+    "Support.md": "6dbe763ff517f49f4969013bb91a4b82fd5cb659ff42e01dbd5a17cc9cb3774f",
+    "Acknowledgments.md": "929c6be8d54fc617f2121c207503948d0f78178cc760f5be57134412eb1b9dfd",
+    "Assets.car": "0566f0b275bea6431bcec6e5f83c9dee9a27bb626d57b6bfa0240e6e2be5fd86"
+  },
+  "distributionIPA": {
+    "path": "/Users/stefanbayne/XcodeProjects/Expense-Tracker/build/releases/1.0.0/distribution/ExpenseTracker.ipa",
+    "sha256": "7739354f248d4c52cfedd9b59af4a6c67705cea4714f2635e8bdcb9e581761ab",
+    "exportResult": "App Store Connect local export succeeded; no upload"
+  },
+  "packagedMonthlyAssets": 12,
+  "publicPolicyVerified": "December 12, 2026: privacy/support pages HTTP200 anonymously; raw served text matched final source including ondevice camera processing."
+}

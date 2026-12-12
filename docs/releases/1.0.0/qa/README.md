@@ -1,3 +1,15 @@
+# Expense Chaser build 2 follow-up — December 12, 2026
+
+- Source `cff9797`: public rename plus approved penny/train icon, version 1.0.0 build 2. Storage identifiers and schema are unchanged.
+- 51 core tests / 9 suites passed after rename (`b65d944`). Build 2 adds only the icon and build number.
+- Renamed Release build 1: 2 physical tests passed (main flow/persistence and scanner manual review). Final archived build 2: main-flow walkthrough passed using Xcode screen recording, no test-only seeded/reset flags.
+- Physical device: iPhone 17 Pro, iOS 27.3 RC (24C65). Review records remain nonpersonal samples.
+- Final archive and local distribution export succeeded. Strict Apple Distribution signature verification passed. Xcode upload of build 2 succeeded; processing/selection still needs browser verification.
+- Seven medium-size store frames were inspected and uploaded: Activity, Add expense, Calendar, Budgets, Insights, Places, Bills. None contains the previous product name, and their displayed UI is unchanged by the rename/icon revision. Existing Introduction captures show the old name and are not store uploads.
+- Current reviewer clip and exact edit ranges: [video notes](../video/README.md). Not yet attached because the computer-use connection closed.
+
+Earlier feature and device evidence follows; its version/build/source references describe the prior candidate.
+
 # Version 1.0.0 QA record
 
 ## Final candidate
