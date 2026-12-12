@@ -133,14 +133,14 @@ struct MonthHeader: View {
                     model.goToPreviousMonth()
                 } label: {
                     Image(systemName: "chevron.left").frame(minWidth: 44, minHeight: 44)
-                }.accessibilityLabel("Previous month")
+                }.buttonStyle(.plain).accessibilityLabel("Previous month")
             }
             if model.nextMonth != nil {
                 Button {
                     model.goToNextMonth()
                 } label: {
                     Image(systemName: "chevron.right").frame(minWidth: 44, minHeight: 44)
-                }.accessibilityLabel("Next month")
+                }.buttonStyle(.plain).accessibilityLabel("Next month")
             }
         }
     }

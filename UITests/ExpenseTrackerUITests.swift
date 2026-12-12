@@ -21,19 +21,25 @@ final class ExpenseTrackerUITests: XCTestCase {
         let title = "Review coffee " + String(UUID().uuidString.prefix(8))
         let sample = app.staticTexts[title].firstMatch
         app.buttons["Add expense"].tap()
-        app.textFields["expenseAmount"].tap()
+        let entryAmount = app.textFields["expenseAmount"]
+        if !entryAmount.waitForExistence(timeout: 5), app.buttons["Add expense"].isHittable {
+            app.buttons["Add expense"].tap()
+        }
+        XCTAssertTrue(entryAmount.waitForExistence(timeout: 8))
+        entryAmount.tap()
         app.textFields["expenseAmount"].typeText("4.99")
         app.textFields["expenseTitle"].tap()
         app.textFields["expenseTitle"].typeText(title + "\n")
         app.swipeUp()
         app.buttons["Save expense"].tap()
-        XCTAssertTrue(sample.waitForExistence(timeout: 8))
+        XCTAssertTrue(app.navigationBars["New expense"].waitForNonExistence(timeout: 8))
         revealReviewExpense(in: app, title: title)
+        XCTAssertTrue(sample.exists)
         capture("release-saved-expense")
         app.terminate()
         app.launch()
-        XCTAssertTrue(sample.waitForExistence(timeout: 8))
         revealReviewExpense(in: app, title: title)
+        XCTAssertTrue(sample.exists)
         capture("release-persisted-expense")
         app.tabBars.buttons["Calendar"].tap()
         capture("release-calendar")
@@ -59,11 +65,14 @@ final class ExpenseTrackerUITests: XCTestCase {
         app.resetAuthorizationStatus(for: .calendar)
         app.launch()
         if app.buttons["Skip"].waitForExistence(timeout: 5) { app.buttons["Skip"].tap() }
-        defer { leaveCalendarExportOff(in: app) }
+        addTeardownBlock { [weak self] in
+            // XCTest guarantees teardown blocks execute on the main thread, even after a failed assertion.
+            MainActor.assumeIsolated { self?.leaveCalendarExportOff(in: app) }
+        }
         openReleaseSettings(in: app)
         let toggle = app.switches["appleCalendarToggle"]
-        if toggle.value as? String == "1" { toggle.tap() }
-        toggle.tap()
+        if toggle.value as? String == "1" { tapReleaseCalendarSwitch(toggle) }
+        tapReleaseCalendarSwitch(toggle)
         let denialPrompt = try releaseCalendarPrompt(in: app, springboard: springboard)
         capture("release-calendar-permission-prompt")
         let deny = denialPrompt.buttons.matching(
@@ -83,7 +92,7 @@ final class ExpenseTrackerUITests: XCTestCase {
         app.resetAuthorizationStatus(for: .calendar)
         app.launch()
         openReleaseSettings(in: app)
-        app.switches["appleCalendarToggle"].tap()
+        tapReleaseCalendarSwitch(app.switches["appleCalendarToggle"])
         let grantPrompt = try releaseCalendarPrompt(in: app, springboard: springboard)
         let allow = grantPrompt.buttons.matching(
             NSPredicate(format: "label IN %@", ["Allow Adding Events", "Add Events Only", "Allow"])
@@ -119,8 +128,8 @@ final class ExpenseTrackerUITests: XCTestCase {
         capture("release-calendar-local-save")
         app.terminate()
         app.launch()
-        XCTAssertTrue(app.staticTexts[title].firstMatch.waitForExistence(timeout: 8))
         revealReviewExpense(in: app, title: title)
+        XCTAssertTrue(app.staticTexts[title].firstMatch.exists)
         capture("release-calendar-local-persisted")
     }
 
@@ -139,8 +148,12 @@ final class ExpenseTrackerUITests: XCTestCase {
         app.tabBars.buttons["Activity"].tap()
         app.swipeDown()
         let service = XCUIDevice.shared.voiceOverService
-        defer {
-            do { try service.disable() } catch { XCTFail("Couldn’t turn VoiceOver off after QA: \(error)") }
+        addTeardownBlock {
+            MainActor.assumeIsolated {
+                do { try service.disable() } catch {
+                    XCTFail("Couldn’t turn VoiceOver off after QA: \(error)")
+                }
+            }
         }
         try service.enable()
         XCTAssertTrue(service.isEnabled)
@@ -233,6 +246,12 @@ final class ExpenseTrackerUITests: XCTestCase {
         )
     }
 
+    /// Targets the trailing switch track instead of the combined label's center.
+    @MainActor
+    private func tapReleaseCalendarSwitch(_ toggle: XCUIElement) {
+        toggle.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap()
+    }
+
     /// Waits for asynchronous permission handling to publish the toggle's final value.
     @MainActor
     private func assertReleaseCalendarToggle(_ toggle: XCUIElement, equals value: String) {
@@ -249,7 +268,7 @@ final class ExpenseTrackerUITests: XCTestCase {
         app.launch()
         openReleaseSettings(in: app)
         let toggle = app.switches["appleCalendarToggle"]
-        if toggle.value as? String == "1" { toggle.tap() }
+        if toggle.value as? String == "1" { tapReleaseCalendarSwitch(toggle) }
         XCTAssertEqual(toggle.value as? String, "0")
         capture("release-calendar-restored-off")
         app.buttons["Done"].tap()
@@ -454,6 +473,10 @@ final class ExpenseTrackerUITests: XCTestCase {
             app.buttons["Next month"].tap()
         }
         for month in stride(from: 12, through: 1, by: -1) {
+            let expectedDate = try XCTUnwrap(
+                calendar.date(from: DateComponents(year: year, month: month, day: 1)))
+            let expectedTitle = expectedDate.formatted(.dateTime.month(.wide).year())
+            XCTAssertTrue(app.staticTexts[expectedTitle].waitForExistence(timeout: 5))
             capture(String(format: "seasonal-%02d", month))
             if month > 1 {
                 XCTAssertTrue(app.buttons["Previous month"].exists)
