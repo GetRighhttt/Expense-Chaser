@@ -1,0 +1,27 @@
+{
+  "filename": "Expense-Tracker-App-Review-1.0.0-1-iPhone.mp4",
+  "durationSeconds": 37.58,
+  "width": 884,
+  "height": 1920,
+  "fps": 60,
+  "hasAudio": false,
+  "bytes": 13366640,
+  "sha256": "43ddf0e860464a34351de481173e64b4052259e2dcb19eddf5e2bd7a0de4d3f1",
+  "sourceCommit": "c0872e92bc1440784a2bb69e767bcc9d06826adc",
+  "version": "1.0.0",
+  "build": "1",
+  "device": "Physical iPhone 17 Pro",
+  "OS": "iOS 27.3 RC (24C65)",
+  "rawRangesSeconds": [
+    [
+      1.4,
+      24.55
+    ],
+    [
+      26.5,
+      40.9
+    ]
+  ],
+  "rawPrivatePath": "build/releases/1.0.0/raw-device-recordings/reviewer-raw.mp4",
+  "audit": "Parent and independent implementation agent inspected app-only opening, edit join, entry/save, visible row before/after relaunch, navigation and ending. No readable Home/health widgets in final clip."
+}

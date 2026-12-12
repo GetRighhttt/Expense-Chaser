@@ -1,11 +1,18 @@
-# Version 1.0.0 store media
+# Version 1.0.0 store screenshots
 
-`iphone-large/` contains nine actual full-screen captures at 1320 × 2868, from an iPhone 17 Pro Max simulator. The successful `testReadmeGallery` run uses an isolated illustrative ledger, Debug configuration at release-source commit `9a7264d`, with the same final UI and assets as the 1.0.0 archive. No screenshot resizing or fabricated interface content was used. Simulator media is separate from the required physical Release reviewer video.
+Nine full-screen, opaque PNGs per iPhone size, using an isolated illustrative ledger:
 
-Result bundle: `/private/tmp/expense-release-large-gallery-arm64.xcresult`. Initial build attempted x86_64 and failed to resolve CalendarKit; native arm64 retry passed.
+| Folder | Device / OS | Dimensions |
+| --- | --- | --- |
+| `iphone-medium/` | iPhone 18 Pro simulator / iOS 27.0 | 1206 × 2622 |
+| `iphone-large/` | iPhone 17 Pro Max simulator / iOS 26.5 | 1320 × 2868 |
 
-The nine images cover Activity, Calendar, Bills, Insights, Budgets, Places, Add expense, Settings and Introduction. Visual inspection passed for all nine. Suggested listing order: Activity, Add expense, Calendar, Budgets, Insights, Places, Bills. Keep Settings/Introduction as QA. The current Apple specification requires the medium Dynamic Island slot; capture that final layout as well. Existing physical-device screenshots under `docs/screenshots` predate the header and should not replace this release set.
+Both final seasonal/scanner gallery workflows passed. All medium images and changed large Activity/editor captures were independently reviewed for safe areas, readable text, clipping, personal data, map tiles and attribution. No issues observed. Full illustration, January crown and monthly changes were separately verified in the twelve-month gallery.
 
-`iphone-medium/` contains the matching nine 1206 × 2622 captures from an iPhone 18 Pro simulator on iOS 27.0. Its gallery workflow passed. Both sets have no alpha channel and fit Apple's documented display slots. Capture result: `/private/tmp/expense-release-medium-gallery.xcresult`. The medium slot is the required set under the currently published screenshot specification; the large set adds coverage.
+Suggested seven-image store order: **Activity, Add expense, Calendar, Budgets, Insights, Places, Bills**. Settings and Introduction remain supporting QA images. Natural content extends below the scrolling viewport; Activity’s first capture prioritizes summary and budgets.
 
-Final independent audit passed all nine medium-display images and all nine iPad compatibility captures. Medium and large store sets are ready for upload once the physical-device evidence gate is complete.
+Current Apple specifications accept these dimensions; the medium Dynamic Island slot is required. Check the actual App Store Connect slot before upload. These are actual app renders, without resizing or fabricated UI.
+
+Provenance: `/private/tmp/expense-camera-medium-gallery.xcresult`, `/private/tmp/expense-camera-large-gallery.xcresult`. Captured from the same seasonal/scanner UI; the final two-line month-button action-style correction does not change their neutral layout. Final source identity, physical Release evidence and separate iPad compatibility captures are recorded in the release guide and QA record.
+
+Existing `docs/screenshots/` and early `media/` captures predate these changes and are not the release set. [Media SHA-256 manifest](../media-manifest.json).

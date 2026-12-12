@@ -1,57 +1,66 @@
-# Expense Tracker 1.0.0 release preparation
+# Expense Tracker 1.0.0 release guide
 
-Status: blocked on physical iPhone unlock for Release walkthrough and video. Chrome submission has not started. Continue independent QA below.
+Release evidence is complete and public policy/support text is verified. App Store Connect upload, processing, listing saves and submission have not started. Keep the Chrome workflow separate from the verified evidence below.
 
 ## Candidate
 
-- Bundle ID: `com.stefanbayne.expensetracker`; version `1.0.0`, local build `1` (confirm availability when the new App Store record exists).
-- iPhone-only, iOS 18+, USD. Existing app icon retained. Scenic header integrated by implementation agent in `79797e6`.
-- Physical device available: iPhone 17 Pro, iOS 27.3 build 24C65. This is the RC build used in earlier project QA; do not describe it as the latest public OS.
-- App Store Connect: implementation agent's read-only check found no app record. No upload, submission or public release performed.
-
-## Evidence gate
-
-| Item | Status |
+| Item | Verified value |
 | --- | --- |
-| Core tests | 37 tests passed December 12, 2026; `/private/tmp/expense-release-core.log` |
-| Swift formatting | Passed before final integration; repeat once source is frozen |
-| Version and privacy manifest | Version 1.0.0; UserDefaults reason CA92.1; verified in archive and exported IPA |
-| Privacy/support policy | [Privacy](../../privacy-policy.md), [support](../../support.md); public GitHub URLs HTTP 200, anonymously served text matches source |
-| In-app policy/support and license | Complete in `751bd08`; bundled resources verified in archive |
-| Signed Release build/archive | Archive and App Store distribution IPA export passed; Apple Distribution signature verified; no upload validation yet |
-| Physical Release walkthrough | Pending normal Release build; no Debug-only seed/reset flags |
-| Reviewer video | Pending physical Release recording, playback and saved attachment |
-| Store screenshots | Refreshed 1206 × 2622 medium and 1320 × 2868 large sets, nine each; both UI workflows passed; image audits recorded in QA |
-| iPad compatibility | iPad Pro 13-inch simulator / iPadOS 27.0 gallery workflow passed; actual narrow iPhone compatibility viewport captured and inspected; no native iPad target |
-| Live EventKit / VoiceOver | Pending; existing writer tests establish neither live grant/denial nor complete accessibility |
-| Release commit / remote | Source `9a7264d` on master pushed and remote verified; evidence update follows on the same branch |
+| Version / local build | **1.0.0 (1)**; confirm build availability when creating/selecting the App Store record |
+| Bundle / team | `com.stefanbayne.expensetracker` / `5P5T7XT5P2` |
+| Source | `c0872e92bc1440784a2bb69e767bcc9d06826adc` on `master` |
+| Toolchain | Xcode 27.2, iOS 27.2 SDK, iOS 18 minimum |
+| Target | iPhone-only; portrait. iPad compatibility-window QA is separate from native iPad support |
+| Archive | `build/releases/1.0.0/ExpenseTracker-1.0.0-1.xcarchive` |
+| Distribution IPA | `build/releases/1.0.0/distribution/ExpenseTracker.ipa` |
+| Signing | Development-signed archive and Apple Distribution IPA; export and strict signature verification passed |
+| App Store Connect | Earlier read-only app-list check found no Expense Tracker record. No app record, build upload or submission was created by this release workflow |
 
-## Submission materials
+[Artifact identities and SHA-256 hashes](archive.json). Archives, logs and raw device recordings are preserved in the ignored local `build/releases/1.0.0/` directory. The final reviewer clip and nonpersonal screenshots are committed with the release documents.
 
-[Listing draft](listing.md). Reviewer notes must identify the exact recorded version/build, physical device and OS, steps and observed result. No account, bank connection or API key is required. Internet is needed for merchant search/map tiles only. Calendar export is optional, write-only and off by default.
+## Evidence
 
-## Current Apple references
+| Check | Result |
+| --- | --- |
+| Core tests | **51 tests / 9 suites passed**, including persistence, dates, recurrence, budgets, scanner permission/cancellation state, candidate selection and real Vision OCR |
+| Final physical Release QA | **3 tests passed, 0 failures, 0 skips**: new expense/save/relaunch, live Calendar denial/grant/export/persistence/restored off, and scanner manual review into an unsaved draft |
+| Live camera capture | Stefan confirmed that photographing the supplied sample recognized **TOTAL USD 11.87** and **Use amount** filled **11.87** |
+| Monthly scenes | All 12 distinct assets packaged; selected-month UI walkthrough and independent visual audit passed, including January’s crown and December snow |
+| Store media | Refreshed medium 1206 × 2622 and large 1320 × 2868 iPhone sets, nine each; no alpha; independent visual audits passed |
+| iPad compatibility | Refreshed nine-screen workflow and visual audit passed on iPad Pro 13-inch (M5) simulator / iPadOS 27.0, portrait compatibility window |
+| Policies / notices | Privacy, support and CalendarKit MIT acknowledgment bundled offline; public sources linked below |
+| Formatting | Final Swift-format and whitespace checks passed |
+| VoiceOver | Confirmed **off** at Stefan’s request. Automatic speech QA is opt-in; complete VoiceOver coverage is not claimed |
 
-- [Screenshot requirements](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/): current page requires a medium Dynamic Island display screenshot; 1206 × 2622 is accepted. Large 1320 × 2868 is also supported. Both final layouts are being captured.
-- [Privacy details](https://developer.apple.com/app-store/app-privacy-details/): on-device processing is not collection; Apple service collection is Apple's disclosure responsibility.
-- [SDK requirements](https://developer.apple.com/support/upcoming-requirements/): check Xcode/SDK metadata in the final archive and validate upload separately.
+Physical device: **iPhone 17 Pro, iOS 27.3 RC (24C65)**. Normal ledger was inspected empty before release testing. Subsequent normal-app records are clearly labeled review samples. QA added 1¢ Calendar probe copies; these independent calendar copies are not removed by deleting their ledger entries.
 
-## Build artifacts
+[Detailed QA record](qa/README.md) · [Media provenance](screenshots/README.md) · [Monthly app captures](qa/months) · [Twelve artwork variants and prompts](../../../design/header/months/README.md)
 
-- [Archive and IPA identity/checksums](archive.json).
-- Archive: `build/releases/1.0.0/ExpenseTracker-1.0.0-1.xcarchive` (development signed).
-- Distribution IPA: `build/releases/1.0.0/distribution/ExpenseTracker.ipa` (Apple Distribution signed; export and strict signature verification passed).
-- Final archive was launched from the working tree based on `751bd08`; the exact intended release changes were committed as `9a7264d` while the archive ran. No source modifications occurred during archiving.
-- Archive/export logs: `/private/tmp/expense-release-archive.log`, `/private/tmp/expense-release-export.log`.
-- `PrivacyInfo.xcprivacy`, `PrivacyPolicy.md`, `Support.md`, `Acknowledgments.md`, and assets are packaged.
-- Core suite: 37 tests passed. Final Swift format lint passed. The pinned CalendarKit revision has no package dependencies and no scanned required-reason API usage; DateToolsSwift is not resolved or embedded. CalendarKit MIT notice is bundled.
+## Reviewer and listing package
 
-## Screenshot audit
+- [Listing copy](listing.md), [promotional kit](promo.md), [reviewer notes](reviewer-notes.md).
+- [Physical reviewer video](video/Expense-Tracker-App-Review-1.0.0-1-iPhone.mp4). Final export is portrait, silent and trimmed to remove incidental phone home-screen footage. Opening, save, visible result, relaunch result, navigation and ending were inspected. Video identity and exact edits are recorded in [video notes](video/README.md).
+- [Public privacy policy](https://github.com/GetRighhttt/Expense-Tracker-iOS/blob/master/docs/privacy-policy.md) and [support](https://github.com/GetRighhttt/Expense-Tracker-iOS/blob/master/docs/support.md). Support contact: **stefanbusiness95@gmail.com**.
+- In-app Settings provides offline Privacy policy, Help, Contact support and Acknowledgments.
 
-[Media folder](screenshots). All nine images reviewed by implementation agent: safe areas, header composition, labels, sample data and map attribution pass. Suggested store order: Activity, Add expense, Calendar, Budgets, Insights, Places, Bills. Keep Settings and Introduction as supporting QA. Activity has its transaction list below the fold; Bills history continues below the viewport.
+The photo scanner is optional and on-device. It suggests USD amounts only, identifies totals versus subtotal/tax/tip/payment/change, requires review and never saves an expense automatically. Captured photos are discarded rather than attached to records. Core expense entry remains available without camera permission or internet; merchant search and map content need internet.
 
-## Physical device blocker
+## Chrome / App Store Connect checklist
 
-CoreDevice reports `Locked` when launching the normal app; capture times out. No physical Release walkthrough or video has been claimed. Stefan has been asked to unlock the iPhone and keep it connected. Inspect the existing normal ledger before recording, since its contents are unknown. Preserve any personal ledger. Use the normal Release candidate for reviewer evidence; Debug gallery media is separately labeled.
+1. Create or verify the correct app record and bundle ID; confirm the next unused build for version 1.0.0. Inspect existing account agreements, pricing and availability rather than assuming them.
+2. Upload and validate the distribution candidate, wait for processing and verify the selected build. Local export does not establish Apple upload acceptance.
+3. Save the listing, public support/privacy URLs, screenshot slots, age-rating/content-rights answers and App Privacy response. Proposed App Privacy: Data Not Collected, consistent with on-device processing and Apple’s framework guidance.
+4. Save reviewer notes and attach the verified physical video in **App Review Information → Attachment**. Confirm the attachment is saved and the selected build matches the recording.
+5. Default release mode is **Automatically release this version** after approval. Verify this setting before any authorized submission.
 
-Archive and distribution files are preserved under the ignored local `build/releases/1.0.0/` directory; they are not committed to Git.
+No Chrome submission steps have been performed by the parent release thread. A separate implementation thread made an earlier read-only app-list check and reported no matching record.
+
+## Implementation review
+
+The app keeps its existing MVVM/data/domain layout. Review `ReceiptScanViewModel` for permission/request/cancellation state, `VisionReceiptReader` for local OCR, `ReceiptAmountRules` for conservative USD candidates and `ExpenseEditorView` for draft-only handoff. Expense storage/schema is unchanged. `ExpenseHeaderScene` maps the selected month to presentation assets. Month-arrow buttons now use explicit plain styling so SwiftUI does not dispatch both actions as one List-row action.
+
+Known coverage limits: iPad landscape/resizing and a full VoiceOver audit remain outside this verification. One preexisting cosmetic count label reads “1 entries”; it does not affect calculations or navigation.
+
+## Apple references
+
+[Privacy details](https://developer.apple.com/app-store/app-privacy-details/) · [Screenshot specifications](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/) · [Current SDK requirements](https://developer.apple.com/support/upcoming-requirements/)

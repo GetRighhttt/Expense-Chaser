@@ -1,7 +1,7 @@
 # App Store listing draft — 1.0.0
 
 Name: Expense Tracker
-Subtitle: Spending, budgets & bills
+Subtitle: Everyday spending, simplified
 Primary category: Finance
 Secondary category: Productivity
 Keywords: expense,budget,spending,bills,ledger,calendar,merchant,money,personal,finance
@@ -10,26 +10,33 @@ Copyright: 2026 Stefan Bayne
 
 ## Description
 
-Give every expense a place in your month.
+A lightweight expense tracker for everyday spending.
 
-Expense Tracker brings everyday purchases, monthly budgets, recurring bills and spending patterns into one personal ledger. A warm copper-and-forest design pairs with native iPhone charts, calendars and maps.
+Log a purchase, see your monthly total and get on with your day. Expense Tracker gives you a personal ledger on your iPhone, with no sign-in or bank connection required.
 
-• Add and edit expenses, search purchases and filter by month or category.
-• Set overall and category budgets, then see what's left for the month.
-• Plan weekly, monthly and yearly bills. Confirm a payment before it enters your spending, skip an occurrence or pause a schedule.
-• Explore spending by day, compare months and inspect purchases behind each category.
-• Attach optional merchant locations and see purchases on a map.
-• Choose a transaction chime and optional one-way Apple Calendar copies.
+Start with the essentials:
+• Add an amount, title, category and date.
+• Optionally scan a receipt or price tag to suggest an amount, then review it before saving.
+• Edit purchases, search your ledger and filter by month or category.
+• See spending by day in the calendar and explore patterns in charts.
 
-Your ledger is stored on your device. No sign-in or bank connection is required. This first version records amounts in USD. Merchant search and map content require internet access. Apple Calendar export is off by default and requires your permission; calendar copies do not update when an expense changes.
+Add more detail when you need it:
+• Set monthly and category budgets and see what remains.
+• Plan weekly, monthly and yearly bills. Confirm payments before they enter your spending, skip an occurrence or pause a schedule.
+• Save optional merchant locations and revisit purchases on a map.
+• Turn on a transaction chime or optional Apple Calendar copies.
+
+Your ledger is stored on your device. Core expense tracking works offline; merchant search and maps need internet access. Amounts are recorded in USD.
+
+Apple Calendar export is off by default and requires permission. It copies new expenses to your default calendar; editing or deleting an expense does not update its calendar copy.
 
 ## Promotional text
 
-Keep everyday spending, monthly budgets and recurring bills together, with a calendar, charts and optional merchant maps.
+Everyday expenses, one clear monthly view. Log purchases, follow your spending and add budgets or bill tracking when you need them. No bank connection required.
 
 ## First release
 
-Initial release with expense tracking, monthly and category budgets, recurring bill payment tracking, spending calendars, charts and merchant maps.
+Meet Expense Tracker: a lightweight iPhone ledger for everyday purchases, with monthly spending views, optional budgets, recurring bill tracking, charts and merchant maps.
 
 ## URLs
 

@@ -1,13 +1,19 @@
-# App Review notes draft — 1.0.0 (1)
+# App Review notes — Expense Tracker 1.0.0 (1)
 
-Do not paste as final until the physical Release walkthrough has been recorded and verified. Complete the recording filename and exact observed QA results below.
+Expense Tracker is a lightweight personal expense ledger for iPhone users who want to record purchases and see where the month stands. It stores the ledger on-device and records USD amounts. No sign-in, bank connection, API key, subscription or in-app purchase is required.
 
-Expense Tracker is a personal expense ledger for iPhone users who want to record purchases, set monthly/category budgets, plan recurring bills and review spending over time. It records amounts in USD and stores the ledger on-device. It has no account, bank connection, purchase or subscription requirement. No login or API keys are needed.
+From first launch, follow the introduction or tap Skip. Tap +, enter an amount and title, choose a category/date and Save expense. The purchase appears in Activity and remains after closing and reopening the app. Calendar shows spending by day; Insights summarizes it; Places displays optional merchant locations. Budgets are available in Activity and recurring bill plans in Calendar. A bill enters spending only after payment is confirmed.
 
-From first launch, follow the introduction or tap Skip. Tap + to add an expense, enter 4.99 and a sample title, select its category/date, then Save expense. The purchase appears in Activity and persists after closing and reopening the app. Calendar shows spending by day; Insights summarizes the ledger; Places displays optional selected merchants. Use Monthly budgets in Activity to set limits. Use recurring bills in Calendar to create a schedule; a bill enters spending only when Mark paid is confirmed.
+Optional **Scan receipt → Open Camera** reads receipt or price-tag amounts on-device. Choose the intended total, confirm/edit it and tap **Use amount** to fill the expense form. The user still reviews the title/date/category and explicitly saves. Photos are discarded, not uploaded or attached. Manual entry works without camera permission. The live physical scan was confirmed with a sample Total USD 11.87.
 
-Core ledger features work offline. Merchant searches and Apple map tiles need internet access. Apple Calendar export is off by default and requests write-only permission when enabled in Settings. It copies newly added expenses to the default calendar without reading existing events; editing/deleting an expense does not change that independent copy. Settings includes offline privacy, help, and third-party notices.
+Core ledger and scanning features work offline. Merchant search/map tiles require internet. Optional Apple Calendar copies start off and request write-only permission when enabled in Settings. They add new expenses as all-day events to the default calendar without reading existing events. Editing/deleting a ledger expense does not update its independent Calendar copy. Settings contains offline privacy, help and license notices.
 
-Recording target: physical iPhone 17 Pro, iOS 27.3 RC (24C65), version 1.0.0 build 1. Verify these values on the installed candidate. Recording filename and steps actually shown: PENDING. Attach the verified clip in App Review Information → Attachment and refer to it here; verify the saved attachment before submission.
+## Physical walkthrough attachment
+
+Attach **Expense-Tracker-App-Review-1.0.0-1-iPhone.mp4** in App Review Information → Attachment, then verify it is saved before submission. The local file is in `docs/releases/1.0.0/video/`.
+
+Recorded on a **physical iPhone 17 Pro, iOS 27.3 RC (24C65)** running the development-signed **Release archive 1.0.0 (1)** from source `c0872e9`, matching the exported App Store candidate’s source/resources. The video shows launch/Activity, entering and saving **Review coffee D5469584 — $4.99**, its visible row before and after relaunch, Calendar, Insights, Places and Settings. Incidental phone home transitions were trimmed; app launch/loading and before/after results remain. The video is silent and uses nonpersonal test records. Live camera recognition and Calendar permission checks were verified separately from this main-flow clip.
 
 Support: stefanbusiness95@gmail.com
+
+This file is ready-to-paste copy, not evidence that App Store Connect has saved the notes or attachment. Upload, select the matching build, save and verify both during the authorized submission workflow.

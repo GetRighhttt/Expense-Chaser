@@ -38,7 +38,7 @@ Current-month comparisons use equal elapsed-day counts, capped to the shorter mo
 
 Export starts off. Enabling it requests write-only EventKit access and adds each new expense as an all-day event in the default calendar. The app does not read existing calendar events. This is a one-way copy: editing or deleting an expense does not update the event. Turning export off stops future copies. Failed export leaves the local expense saved and displays a notice.
 
-Calendar permission and export logic are tested with a test writer. A live permission/event-creation check and a full VoiceOver pass remain pending.
+Calendar permission and export logic are tested with a test writer. Physical Release QA verified live permission denial/grant, expense export without error, persistence and restoration of Calendar export off. Full VoiceOver coverage is not claimed; the service was explicitly disabled at Stefan’s request.
 
 ## Build and verification
 
@@ -51,7 +51,7 @@ swift test
 xcrun swift-format lint --recursive --strict ExpenseTracker Tests UITests Package.swift
 ```
 
-The core suite has 37 tests. Physical iPhone 17 Pro checks cover onboarding, add/edit/relaunch, CalendarKit navigation, live merchant search and maps, category budgets, confirmed recurring payments, insight drill-downs, and accessibility-size calendar selection. The README gallery adds a light-mode device capture pass. These checks do not establish complete VoiceOver or accessibility coverage.
+The core suite has 51 tests. Physical iPhone 17 Pro checks cover onboarding, add/edit/relaunch, CalendarKit navigation, live merchant search and maps, category budgets, confirmed recurring payments, insight drill-downs, and accessibility-size calendar selection. The README gallery adds a light-mode device capture pass. These checks do not establish complete VoiceOver or accessibility coverage.
 
 `--ui-testing` uses a separate ledger and preference suite. `--reset-ui-testing` clears only those test records. Both are Debug-only. The `testReadmeGallery` workflow also uses `--readme-gallery` and a demo ledger supplied through its test environment; light appearance applies only to that capture process. Normal installations start empty and follow the device appearance.
 
@@ -64,3 +64,11 @@ The core suite has 37 tests. Physical iPhone 17 Pro checks cover onboarding, add
 - [README screenshots](screenshots) use demo purchases and illustrative merchant locations. Earlier verification captures are in [media](../media).
 
 Remaining work includes calendar spending intensity, bill editing/ending and reminders, CSV export, and currency selection.
+
+## Receipt scanning and seasonal presentation
+
+`ReceiptScanViewModel` owns camera authorization, recognition task cancellation, stale-result suppression and display-ready USD candidates. `VisionReceiptReader` groups text fragments by physical receipt row on a background actor; domain `ReceiptAmountRules` prioritizes totals, labels other candidates and rejects known explicit foreign-currency markers. Scan images exist only as transient recognition input. No photo is stored on the ViewModel or ledger, written to disk by the app, logged or uploaded. Use amount fills only the unsaved editor amount; title/date/category and Save remain explicit. New scanner persistence fields or a Core Data migration were not introduced.
+
+The test package bundles a nonpersonal OCR fixture; real Vision recognizes Total USD 11.87, alongside parser, permission, cancellation and selection checks. Stefan confirmed the same amount through live camera capture on the physical iPhone. Release evidence is in [the version 1.0.0 guide](releases/1.0.0/README.md).
+
+`ExpenseHeaderScene` maps the selected month’s anchor date to twelve Gregorian seasonal assets in the device time zone. It changes presentation, not ledger period boundaries or calculations. Spending totals precede the compact complete scene. Month controls use explicit plain button styling to avoid SwiftUI List-row action aggregation. All twelve selected-month views were captured and visually reviewed.

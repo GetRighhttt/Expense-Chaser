@@ -1,31 +1,48 @@
-# Release QA evidence
+# Version 1.0.0 QA record
 
-## Completed
+## Final candidate
 
-- Core: 37 tests in seven suites, December 12, 2026.
-- Final first-party Swift-format lint and diff whitespace checks passed.
-- Signed archive: version 1.0.0 (1), iOS 27.2 SDK, deployment target iOS 18.0, bundle ID com.stefanbayne.expensetracker, iPhone target family only.
-- App Store distribution export and strict codesign verification passed. Upload/processing are separate and have not occurred.
-- Large-iPhone simulator gallery: iPhone 17 Pro Max, iOS 26.5, nine screenshots, 1320 × 2868, no alpha. UI workflow passed; all images visually audited.
-- Medium-iPhone simulator gallery: iPhone 18 Pro, iOS 27.0. UI workflow passed; nine 1206 × 2622 screenshots exported with no alpha; all nine independently visually audited: no clipped primary controls, overlapping text, personal data or missing map tiles. Normal content below the scroll fold is documented.
-- iPad compatibility: iPad Pro 13-inch (M5), iPadOS 27.0 simulator, gallery UI workflow passed. Actual narrow app window captured in `ipad-compatibility/`. Activity shows header, spending, budget, sample ledger rows and navigation within the app window. Earlier home-screen-only captures were discarded as evidence. This establishes the tested compatibility window, not a native iPad interface or all multitasking/orientation combinations.
-- Public privacy/support pages returned HTTP 200 anonymously; raw text matched the checked-in source. Policy, support, and CalendarKit MIT notice are also bundled offline.
+Source `c0872e92bc1440784a2bb69e767bcc9d06826adc`, version **1.0.0 (1)**, iPhone-only, iOS 18 minimum. Xcode 27.2 / iOS 27.2 SDK. The Release UI-test configuration explicitly points `UITargetAppPath` and its dependent app at the signed archive, without Debug-only seed/reset flags.
 
-## Pending before Chrome
+## Automated results
 
-The connected physical iPhone 17 Pro is locked. CoreDevice cannot launch the app and capture times out. Unlock and keep connected, then:
+- **51 core tests in 9 suites passed**: `/private/tmp/expense-scanner-core.log`. Includes real Vision OCR on the nonpersonal fixture, prioritizing Total USD 11.87 over subtotal 10.99 and tax 0.88; permission denial/unavailable fallback; cancellation/stale-result protection; no automatic choice among multiple candidates; explicit non-USD rejection.
+- **3 final physical Release tests passed, no skips/failures**: `/private/tmp/expense-ready-physical-qa.xcresult`, log `/private/tmp/expense-ready-physical-qa.log`.
+- Reviewer flow added **Review coffee D5469584 — $4.99**, confirmed the visible row, terminated/relaunched and confirmed persistence; visited Calendar, Insights, Places and Settings.
+- Scanner manual review filled **11.87** into an unsaved New expense draft, left its name empty and cancelled without saving.
+- Calendar test showed the live write-only permission prompt, denied access, verified the off/recovery state and Settings link, reset only the app’s Calendar authorization, granted access, saved a unique 1¢ probe without export error, verified local persistence after relaunch, and restored Calendar export **off** in XCTest teardown. Test-owned Calendar copies are independent of ledger records.
+- Final formatting and diff whitespace checks passed.
 
-1. Inspect normal app storage/screen for personal ledger data; preserve it and avoid exposing it.
-2. Install the signed Release build from the matching archive and verify version/build.
-3. Start physical screen recording before app launch; run the normal Release walkthrough (no Debug-only seed/reset flags), show a saved expense and persistence after relaunch, then relevant tabs and settings.
-4. Stop, inspect/play the recording, remove incidental non-app content and save the final reviewer attachment. Complete notes with actual observations.
-5. Check live Calendar permission denial/grant/default-calendar recovery and a VoiceOver pass. Existing writer-unit tests and screenshots do not establish these checks.
-6. Refresh physical-device captures after the header and policy changes.
+Device: **physical iPhone 17 Pro, iOS 27.3 RC (24C65)**. No simulator, device-mirroring app or Device Hub was used for these physical checks. The normal ledger was initially empty; review records are nonpersonal samples.
 
-Physical device earlier identified as iPhone 17 Pro on iOS 27.3 RC (24C65). Record the actual installed candidate rather than assuming earlier physical Debug QA establishes Release QA.
+## Live camera confirmation
 
-Only after this evidence gate, proceed to App Store Connect record creation, upload validation/processing, metadata, privacy/age-rating answers, screenshot and reviewer-video attachments, saved-state verification and submission decisions. No Chrome release workflow has been started by the parent thread.
+Stefan photographed the supplied [sample receipt](fixtures/review-receipt.png) using **+ → Scan receipt → Open Camera**, selected the recognized **TOTAL USD 11.87** and tapped **Use amount**. He explicitly confirmed that **11.87** filled the expense amount. This is user-confirmed live hardware evidence; the automation separately verifies draft-only handoff and the real Vision fixture. Photos are transient and are not saved with expenses.
 
-## Dependency review
+## Visual coverage
 
-CalendarKit pinned revision: `7b3b160cbcf6d06e449d9b10bdcde50d6e17da9e`. The resolved package has no transitive package dependencies; DateToolsSwift is not linked. Its Sources scan found no UserDefaults/CFPreferences, file timestamp, disk-space or system-uptime required-reason API calls. This does not replace Apple's upload validation. The app's local UserDefaults usage is declared with CA92.1.
+- Medium iPhone 18 Pro / iOS 27.0 simulator: nine 1206 × 2622 store captures; gallery passed and all images independently audited.
+- Large iPhone 17 Pro Max / iOS 26.5 simulator: nine 1320 × 2868 captures; gallery passed and changed Activity/editor audited.
+- iPad Pro 13-inch (M5) / iPadOS 27.0 simulator: nine actual portrait iPhone compatibility-window captures; workflow and visual audit passed. This is not native iPad, landscape or arbitrary-window coverage.
+- [Twelve month captures](months): `/private/tmp/expense-seasonal-all-months-fixed.xcresult` passed with exact month-title assertions. January crown appears only in January; each month’s scene matches its label. The walkthrough caught and verified the fix for automatic List-row month-button dispatch.
+- Complete art sources, prompts and per-agent inspection notes live in `design/header/months/` under the repository root.
+
+Source of neutral store captures predates only the final month-button action-style fix; their artwork, scanner entry point, layouts and content match the final candidate. The twelve-month regression and final physical candidate verify the final navigation behavior.
+
+## Reviewer recording
+
+[Final video](../video/Expense-Tracker-App-Review-1.0.0-1-iPhone.mp4). Raw recordings, including incidental phone home transitions, remain private under ignored `build/releases/1.0.0/raw-device-recordings/`. Only the inspected trimmed clip is included in the release package. The reviewer clip covers the main ledger flow and navigation; it does not claim to show live camera recognition or all bill/budget paths.
+
+## Privacy and dependency checks
+
+Public privacy/support GitHub pages returned HTTP 200 without authentication on December 12, 2026; served raw text matched the final camera-aware policy/support sources.
+
+`PrivacyInfo.xcprivacy`, `PrivacyPolicy.md`, `Support.md`, `Acknowledgments.md` and all twelve compiled monthly assets were verified in the archive. App Store distribution export and strict signature verification passed; upload processing remains separate.
+
+CalendarKit is pinned at `7b3b160cbcf6d06e449d9b10bdcde50d6e17da9e`, with no resolved transitive package dependencies. DateToolsSwift is not embedded. Sources scan found no required-reason UserDefaults/CFPreferences, file timestamp, disk-space or system-uptime calls. CalendarKit’s MIT notice is bundled. The app’s local preferences declare UserDefaults reason CA92.1.
+
+## Limits and resolved diagnostics
+
+Earlier raw automation used the combined switch label’s center and failed to invoke its track; targeted track taps verified the real permission flow. Earlier row assertions ran before scrolling lazy ledger content; visible-row checks now pass. XCTest teardown blocks restore Calendar export even after an assertion failure.
+
+VoiceOver was explicitly disabled and confirmed off at Stefan’s request. A prior speech automation attempt could not obtain speech. That check is opt-in and was not rerun; complete VoiceOver coverage is not claimed. Other gaps: full iPad landscape/resizing coverage. Preexisting cosmetic count-label singularization is noted in the release guide.
