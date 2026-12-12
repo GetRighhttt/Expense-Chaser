@@ -1,3 +1,10 @@
+//
+//  LedgerCoreDataModel.swift
+//  ExpenseTracker
+//
+//  Created by Stefan Bayne on 12/12/26.
+//
+
 import CoreData
 
 /// One schema is shared by the iPhone app and the SQLite-backed Swift package tests.

@@ -1,3 +1,10 @@
+//
+//  LegacyLedgerArchive.swift
+//  ExpenseTracker
+//
+//  Created by Stefan Bayne on 12/12/26.
+//
+
 import Foundation
 
 /// Reads the earlier JSON ledger only for the one-time Core Data import.

@@ -1,3 +1,10 @@
+//
+//  ExpenseStore.swift
+//  ExpenseTracker
+//
+//  Created by Stefan Bayne on 12/12/26.
+//
+
 import Foundation
 
 /// A complete ledger transaction expressed as domain values, independent of Core Data.
