@@ -1,4 +1,4 @@
-# Expense Tracker 1.0.0 promotional copy
+# Expense Chaser 1.0.0 promotional copy
 
 Prepared December 12, 2026. Draft copy for release; use launch wording only after the App Store page is live. Insert the verified App Store URL before posting.
 
@@ -26,17 +26,17 @@ Supporting line: For iPhone with iOS 18 or later. Amounts in USD. Merchant searc
 
 ### Preview
 
-I'm building Expense Tracker, a lightweight iPhone app for everyday spending. Log purchases, see your month at a glance and add budgets or bill tracking when you need them. No sign-in or bank connection required. Coming soon.
+I'm building Expense Chaser, a lightweight iPhone app for everyday spending. Log purchases, see your month at a glance and add budgets or bill tracking when you need them. No sign-in or bank connection required. Coming soon.
 
 ### Launch
 
-Expense Tracker is now available for iPhone. A lightweight way to log everyday purchases and follow your monthly spending, with optional budgets and recurring bill tracking. No sign-in or bank connection required.
+Expense Chaser is now available for iPhone. A lightweight way to log everyday purchases and follow your monthly spending, with optional budgets and recurring bill tracking. No sign-in or bank connection required.
 
 Append the verified App Store URL before publishing.
 
 ### Feature follow-up
 
-A coffee, groceries, dinner out—small purchases add up. Expense Tracker keeps them in one monthly view, with categories, a spending calendar and charts to help you look back.
+A coffee, groceries, dinner out—small purchases add up. Expense Chaser keeps them in one monthly view, with categories, a spending calendar and charts to help you look back.
 
 Append the verified App Store URL before publishing.
 
@@ -70,7 +70,7 @@ Target length: 20–30 seconds. Capture the final build on a physical iPhone usi
 2. Add a sample coffee purchase and save: “Log a purchase.”
 3. Show the saved purchase and updated total: “See where your month stands.”
 4. Open Calendar, then Budgets: “Add more detail when you need it.”
-5. End on Activity: “Expense Tracker. Everyday spending, simplified.”
+5. End on Activity: “Expense Chaser. Everyday spending, simplified.”
 
 ## Publishing checks
 

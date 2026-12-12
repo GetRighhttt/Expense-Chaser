@@ -1,4 +1,4 @@
-# Expense Tracker
+# Expense Chaser
 
 A lightweight iPhone expense tracker for everyday spending. Log purchases, see your monthly total, and add budgets or recurring bill tracking when you need them.
 

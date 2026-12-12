@@ -33,7 +33,7 @@ final class AppleCalendarWriter: CalendarEventWriting {
         event.endDate = Calendar.current.date(byAdding: .day, value: 1, to: event.startDate)
         event.location = draft.location
         event.notes =
-            "Recorded with Expense Tracker. This is a copy; changes to the expense won’t update this event."
+            "Recorded with Expense Chaser. This is a copy; changes to the expense won’t update this event."
         try store.save(event, span: .thisEvent, commit: true)
     }
 }

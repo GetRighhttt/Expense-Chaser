@@ -1,6 +1,6 @@
-# App Review notes — Expense Tracker 1.0.0 (1)
+# App Review notes — Expense Chaser 1.0.0 (1)
 
-Expense Tracker is a lightweight personal expense ledger for iPhone users who want to record purchases and see where the month stands. It stores the ledger on-device and records USD amounts. No sign-in, bank connection, API key, subscription or in-app purchase is required.
+Expense Chaser is a lightweight personal expense ledger for iPhone users who want to record purchases and see where the month stands. It stores the ledger on-device and records USD amounts. No sign-in, bank connection, API key, subscription or in-app purchase is required.
 
 From first launch, follow the introduction or tap Skip. Tap +, enter an amount and title, choose a category/date and Save expense. The purchase appears in Activity and remains after closing and reopening the app. Calendar shows spending by day; Insights summarizes it; Places displays optional merchant locations. Budgets are available in Activity and recurring bill plans in Calendar. A bill enters spending only after payment is confirmed.
 

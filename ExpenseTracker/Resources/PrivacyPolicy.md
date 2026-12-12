@@ -1,8 +1,8 @@
-# Expense Tracker Privacy Policy
+# Expense Chaser Privacy Policy
 
 Effective December 12, 2026. Developer: Stefan Bayne.
 
-Expense Tracker stores expenses, amounts, dates, categories, budgets, recurring bill plans, payment history, selected merchant names and coordinates, and app preferences on your device. The app has no account, developer-operated server, advertising, tracking, or third-party analytics. Stefan does not receive your ledger through the app.
+Expense Chaser stores expenses, amounts, dates, categories, budgets, recurring bill plans, payment history, selected merchant names and coordinates, and app preferences on your device. The app has no account, developer-operated server, advertising, tracking, or third-party analytics. Stefan does not receive your ledger through the app.
 
 ## Optional receipt and price-tag photos
 

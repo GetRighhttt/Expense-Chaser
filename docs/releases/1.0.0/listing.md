@@ -1,6 +1,6 @@
 # App Store listing draft — 1.0.0
 
-Name: Expense Tracker
+Name: Expense Chaser
 Subtitle: Everyday spending, simplified
 Primary category: Finance
 Secondary category: Productivity
@@ -12,7 +12,7 @@ Copyright: 2026 Stefan Bayne
 
 A lightweight expense tracker for everyday spending.
 
-Log a purchase, see your monthly total and get on with your day. Expense Tracker gives you a personal ledger on your iPhone, with no sign-in or bank connection required.
+Log a purchase, see your monthly total and get on with your day. Expense Chaser gives you a personal ledger on your iPhone, with no sign-in or bank connection required.
 
 Start with the essentials:
 • Add an amount, title, category and date.
@@ -36,7 +36,7 @@ Everyday expenses, one clear monthly view. Log purchases, follow your spending a
 
 ## First release
 
-Meet Expense Tracker: a lightweight iPhone ledger for everyday purchases, with monthly spending views, optional budgets, recurring bill tracking, charts and merchant maps.
+Meet Expense Chaser: a lightweight iPhone ledger for everyday purchases, with monthly spending views, optional budgets, recurring bill tracking, charts and merchant maps.
 
 ## URLs
 

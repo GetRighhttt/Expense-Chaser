@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
-<key>NSCameraUsageDescription</key><string>When you choose Open Camera, Expense Tracker reads receipt or price-tag amounts on your device. Photos are discarded after scanning and are not saved or uploaded.</string>
-<key>NSCalendarsWriteOnlyAccessUsageDescription</key><string>When you enable Apple Calendar in Settings, Expense Tracker adds new expenses as all-day events. It does not read your calendar events.</string>
-<key>CFBundleDisplayName</key><string>Expense Tracker</string>
+<key>NSCameraUsageDescription</key><string>When you choose Open Camera, Expense Chaser reads receipt or price-tag amounts on your device. Photos are discarded after scanning and are not saved or uploaded.</string>
+<key>NSCalendarsWriteOnlyAccessUsageDescription</key><string>When you enable Apple Calendar in Settings, Expense Chaser adds new expenses as all-day events. It does not read your calendar events.</string>
+<key>CFBundleDisplayName</key><string>Expense Chaser</string>
 <key>CFBundleIdentifier</key><string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
 <key>CFBundleName</key><string>$(PRODUCT_NAME)</string>
 <key>CFBundleExecutable</key><string>$(EXECUTABLE_NAME)</string>

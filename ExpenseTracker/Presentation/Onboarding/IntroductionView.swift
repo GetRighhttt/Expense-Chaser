@@ -37,7 +37,7 @@ struct IntroductionView: View {
                         HStack(spacing: 8) {
                             PennyView(size: 28)
                             if !dynamicTypeSize.isAccessibilitySize {
-                                Text("Expense Tracker").font(.subheadline.weight(.semibold)).fontDesign(
+                                Text("Expense Chaser").font(.subheadline.weight(.semibold)).fontDesign(
                                     .serif)
                             }
                         }

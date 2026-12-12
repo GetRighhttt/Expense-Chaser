@@ -1,8 +1,8 @@
-# Expense Tracker Support
+# Expense Chaser Support
 
 Contact [stefanbusiness95@gmail.com](mailto:stefanbusiness95@gmail.com). Include your iOS version, app version, and steps to reproduce a problem. Please avoid sending private financial data.
 
-Expense Tracker records USD expenses on-device. No account or bank connection is required. Add an expense with the plus button, then choose an amount, title, category and date. A merchant is optional. Budgets are available from Activity; recurring bills are available from Calendar. Bills become expenses only after you confirm payment.
+Expense Chaser records USD expenses on-device. No account or bank connection is required. Add an expense with the plus button, then choose an amount, title, category and date. A merchant is optional. Budgets are available from Activity; recurring bills are available from Calendar. Bills become expenses only after you confirm payment.
 
 Merchant searches and map tiles require internet access. Try the search again after reconnecting; other ledger features work offline.
 

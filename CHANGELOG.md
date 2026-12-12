@@ -2,6 +2,8 @@
 
 ## 1.0.0 — release preparation, December 12, 2026
 
+- Renamed the public app to Expense Chaser, including onboarding, permission prompts, Calendar copy attribution, help, privacy and release copy.
+
 - Prepared App Store copy, reviewer positioning and a promotional kit around lightweight everyday expense tracking.
 - Optional on-device receipt/price-tag scanning fills an editable expense amount, then discards the photo.
 - Month-arrow actions dispatch independently within SwiftUI list rows.
