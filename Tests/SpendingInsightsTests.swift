@@ -123,4 +123,16 @@ struct SpendingInsightsTests {
         #expect(insights.transactions(for: selection).isEmpty)
         #expect(insights.comparison?.currentAmount == ledger.money(300))
     }
+    @Test @MainActor func comparisonRangesUseCompleteDates() throws {
+        let now = try date(2026, 6, 12)
+        let ledger = LedgerViewModel()
+        ledger.month = now
+        let insights = InsightsViewModel(ledger: ledger, calendar: calendar, now: { now })
+        let comparison = try #require(insights.comparison)
+        #expect(!comparison.currentRange.contains("day:"))
+        #expect(!comparison.previousRange.contains("day:"))
+        #expect(comparison.currentRange.contains("2026"))
+        #expect(comparison.previousRange.contains("2026"))
+    }
+
 }

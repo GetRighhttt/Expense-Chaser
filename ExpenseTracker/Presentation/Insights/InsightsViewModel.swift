@@ -121,7 +121,12 @@ final class InsightsViewModel {
 
     private func rangeLabel(_ period: DateInterval) -> String {
         let lastDay = calendar.date(byAdding: .day, value: -1, to: period.end) ?? period.start
-        return
-            "\(period.start.formatted(.dateTime.month(.abbreviated).day()))–\(lastDay.formatted(.dateTime.day().year()))"
+        let formatter = DateIntervalFormatter()
+        formatter.calendar = calendar
+        formatter.timeZone = calendar.timeZone
+        formatter.locale = .current
+        formatter.dateStyle = .medium
+        formatter.timeStyle = .none
+        return formatter.string(from: period.start, to: lastDay)
     }
 }
