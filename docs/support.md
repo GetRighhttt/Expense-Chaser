@@ -11,3 +11,7 @@ Apple Calendar export is optional and off by default. Enable it in Settings and 
 Your ledger is local. Deleting the app removes local data; offloading can retain it. Backup behavior follows your device settings.
 
 [Privacy policy](privacy-policy.md)
+
+## Scan an expense
+
+You can optionally photograph a receipt or price tag to suggest an amount for the expense form. Review the suggested value and other fields before saving. If several amounts appear, choose the intended total; scanning does not save an expense automatically. The image is processed on-device and then discarded. Allow camera access when prompted, or continue with manual entry.

@@ -426,6 +426,70 @@ final class ExpenseTrackerUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Internet verification"].firstMatch.waitForExistence(timeout: 8))
     }
 
+    /// Captures every selected month's real artwork using only the isolated Debug gallery ledger.
+    @MainActor
+    func testSeasonalHeaderGallery() throws {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments = ["--ui-testing", "--reset-ui-testing", "--readme-gallery"]
+        let calendar = Calendar(identifier: .gregorian)
+        let year = calendar.component(.year, from: .now)
+        let records: [[String: Any]] = (1...12).map { month in
+            [
+                "id": UUID().uuidString, "title": "Seasonal review sample", "cents": 100,
+                "day": ["year": year, "month": month, "day": 1], "category": "food",
+            ]
+        }
+        let data: [String: Any] = [
+            "version": 2, "expenses": records, "budgets": [:],
+            "categoryBudgetLimits": [:], "bills": [], "billSettlements": [],
+        ]
+        app.launchEnvironment["EXPENSE_GALLERY_LEDGER"] = try XCTUnwrap(
+            String(data: JSONSerialization.data(withJSONObject: data), encoding: .utf8))
+        app.launch()
+        XCTAssertTrue(app.buttons["Add expense"].waitForExistence(timeout: 12))
+        // Walk to the final available month, then capture each month back to January.
+        for _ in 0..<12 {
+            guard app.buttons["Next month"].exists else { break }
+            app.buttons["Next month"].tap()
+        }
+        for month in stride(from: 12, through: 1, by: -1) {
+            capture(String(format: "seasonal-%02d", month))
+            if month > 1 {
+                XCTAssertTrue(app.buttons["Previous month"].exists)
+                app.buttons["Previous month"].tap()
+            }
+        }
+        XCTAssertFalse(app.buttons["Previous month"].exists)
+    }
+
+    /// Confirms scanner manual recovery fills an unsaved draft and preserves the manual editor.
+    @MainActor
+    func testReleaseScannerManualReviewDoesNotSave() throws {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launch()
+        if app.buttons["Skip"].waitForExistence(timeout: 3) { app.buttons["Skip"].tap() }
+        XCTAssertTrue(app.buttons["Add expense"].waitForExistence(timeout: 12))
+        app.buttons["Add expense"].tap()
+        app.buttons["scanReceipt"].tap()
+        XCTAssertTrue(app.buttons["openReceiptCamera"].waitForExistence(timeout: 5))
+        capture("release-scanner-ready")
+        let amount = app.textFields["scannedExpenseAmount"]
+        amount.tap()
+        amount.typeText("11.87")
+        app.buttons["Done"].tap()
+        app.buttons["useScannedExpenseAmount"].tap()
+        XCTAssertTrue(app.navigationBars["New expense"].waitForExistence(timeout: 5))
+        XCTAssertEqual(app.textFields["expenseAmount"].value as? String, "11.87")
+        let title = app.textFields["expenseTitle"]
+        let titleValue = title.value as? String ?? ""
+        XCTAssertTrue(titleValue.isEmpty || titleValue == title.placeholderValue)
+        capture("release-scanner-unsaved-draft")
+        app.navigationBars["New expense"].buttons["Cancel"].tap()
+        XCTAssertTrue(app.buttons["Add expense"].waitForExistence(timeout: 5))
+    }
+
     @MainActor
     func testReadmeGallery() async throws {
         continueAfterFailure = false
