@@ -29,57 +29,8 @@ enum ReceiptAmountRules {
         guard let expression = try? NSRegularExpression(pattern: pattern, options: .caseInsensitive) else {
             return []
         }
-        var result: [ReceiptAmount] = []
-        for (lineIndex, raw) in lines.prefix(200).enumerated() {
-            let line = String(raw.prefix(240)).trimmingCharacters(in: .whitespacesAndNewlines)
-            guard
-                !matches(
-                    #"^\s*(DATE|TIME|TEL|PHONE|CARD|VISA|MASTERCARD|AMEX|AUTH|INVOICE|ORDER|LOYALTY)\b"#,
-                    in: line),
-                !matches(#"\b(REFUND|DISCOUNT|COUPON|SAVINGS)\b"#, in: line)
-            else {
-                continue
-            }
-            let kind = kind(in: line)
-            for (tokenIndex, match) in expression.matches(
-                in: line, range: NSRange(line.startIndex..., in: line)
-            ).enumerated() {
-                guard let range = Range(match.range(at: 2), in: line) else { continue }
-                let token = String(line[range])
-                let markedCurrency = match.range(at: 1).location != NSNotFound
-                let explicitDecimal = matches(#"[.,][0-9]{2}$"#, in: token)
-                let prefix = String(line[..<range.lowerBound])
-                    .replacingOccurrences(
-                        of: #"(?:USD|US\$|\$)\s*$"#, with: "",
-                        options: [.regularExpression, .caseInsensitive]
-                    )
-                    .trimmingCharacters(in: .whitespaces)
-                let suffix = line[range.upperBound...].trimmingCharacters(in: .whitespaces)
-                guard
-                    markedCurrency || explicitDecimal,
-                    !prefix.hasSuffix("-"),
-                    !prefix.hasSuffix("("),
-                    !suffix.hasPrefix("-")
-                else {
-                    continue
-                }
-                let normalized: String
-                if token.contains(".") {
-                    normalized = token.replacingOccurrences(of: ",", with: "")
-                } else if token.contains(","), explicitDecimal {
-                    normalized = token.replacingOccurrences(of: ",", with: ".")
-                } else {
-                    normalized = token.replacingOccurrences(of: ",", with: "")
-                }
-                guard
-                    let cents = ExpenseRules.cents(
-                        from: normalized, locale: Locale(identifier: "en_US_POSIX"))
-                else {
-                    continue
-                }
-                result.append(
-                    ReceiptAmount(id: "\(lineIndex):\(tokenIndex)", cents: cents, context: line, kind: kind))
-            }
+        let result = lines.prefix(200).enumerated().flatMap { lineIndex, raw in
+            candidates(in: raw, lineIndex: lineIndex, expression: expression)
         }
         return result.sorted {
             if $0.kind.rawValue != $1.kind.rawValue { return $0.kind.rawValue < $1.kind.rawValue }
@@ -101,6 +52,60 @@ enum ReceiptAmountRules {
                     #"\b(EUR|GBP|CAD|AUD|NZD|JPY|CHF|INR|CNY|BRL|MXN|SEK|NOK|DKK|PLN|ZAR|KRW|HKD|SGD|THB|TRY|RUB|ILS|AED|SAR)\b|(?:CA|C|A|AU|NZ|HK|SG|R)\$"#,
                     in: line)
         }
+    }
+
+    /// Uses original token positions so rejected tokens do not renumber later candidates.
+    private static func candidates(
+        in raw: String, lineIndex: Int, expression: NSRegularExpression
+    ) -> [ReceiptAmount] {
+        let line = String(raw.prefix(240)).trimmingCharacters(in: .whitespacesAndNewlines)
+        guard
+            !matches(
+                #"^\s*(DATE|TIME|TEL|PHONE|CARD|VISA|MASTERCARD|AMEX|AUTH|INVOICE|ORDER|LOYALTY)\b"#,
+                in: line),
+            !matches(#"\b(REFUND|DISCOUNT|COUPON|SAVINGS)\b"#, in: line)
+        else {
+            return []
+        }
+        let kind = kind(in: line)
+        return expression.matches(in: line, range: NSRange(line.startIndex..., in: line))
+            .enumerated().compactMap { tokenIndex, match in
+                guard let cents = cents(in: match, line: line) else { return nil }
+                return ReceiptAmount(
+                    id: "\(lineIndex):\(tokenIndex)", cents: cents, context: line, kind: kind)
+            }
+    }
+
+    /// Requires a currency marker or decimal amount and rejects negative or parenthesized tokens.
+    private static func cents(in match: NSTextCheckingResult, line: String) -> Int? {
+        guard let range = Range(match.range(at: 2), in: line) else { return nil }
+        let token = String(line[range])
+        let markedCurrency = match.range(at: 1).location != NSNotFound
+        let explicitDecimal = matches(#"[.,][0-9]{2}$"#, in: token)
+        let prefix = String(line[..<range.lowerBound])
+            .replacingOccurrences(
+                of: #"(?:USD|US\$|\$)\s*$"#, with: "",
+                options: [.regularExpression, .caseInsensitive]
+            )
+            .trimmingCharacters(in: .whitespaces)
+        let suffix = line[range.upperBound...].trimmingCharacters(in: .whitespaces)
+        guard
+            markedCurrency || explicitDecimal,
+            !prefix.hasSuffix("-"),
+            !prefix.hasSuffix("("),
+            !suffix.hasPrefix("-")
+        else {
+            return nil
+        }
+        let normalized: String
+        if token.contains(".") {
+            normalized = token.replacingOccurrences(of: ",", with: "")
+        } else if token.contains(","), explicitDecimal {
+            normalized = token.replacingOccurrences(of: ",", with: ".")
+        } else {
+            normalized = token.replacingOccurrences(of: ",", with: "")
+        }
+        return ExpenseRules.cents(from: normalized, locale: Locale(identifier: "en_US_POSIX"))
     }
 
     private static func kind(in line: String) -> ReceiptAmount.Kind {
