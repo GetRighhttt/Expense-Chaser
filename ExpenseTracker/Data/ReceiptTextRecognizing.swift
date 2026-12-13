@@ -14,6 +14,8 @@ struct ReceiptScanPhoto: Sendable {
 }
 
 /// Reads text locally; implementations must not persist, log, or upload the captured image.
+/// Cancellation should stop recognition where supported. Callers must discard late results;
+/// synchronous system work can retain transient image bytes until it returns.
 protocol ReceiptTextRecognizing: Sendable {
     func recognize(_ photo: ReceiptScanPhoto) async throws -> [String]
 }

@@ -31,14 +31,22 @@ final class ReceiptScanViewModel {
     private let reader: any ReceiptTextRecognizing
     private let camera: any ReceiptCameraAuthorizing
     private let locale: Locale
+    private let waitForDeadline: @Sendable () async throws -> Void
+    private var deadline: Task<Void, Never>?
     private var recognition: Task<Void, Never>?
     private var generation = UUID()
 
-    init(reader: any ReceiptTextRecognizing, camera: any ReceiptCameraAuthorizing, locale: Locale = .current)
-    {
+    /// - Parameter waitForDeadline: Cancellable five-second wait, replaceable for deterministic tests.
+    init(
+        reader: any ReceiptTextRecognizing, camera: any ReceiptCameraAuthorizing, locale: Locale = .current,
+        waitForDeadline: @escaping @Sendable () async throws -> Void = {
+            try await Task.sleep(for: .seconds(5))
+        }
+    ) {
         self.reader = reader
         self.camera = camera
         self.locale = locale
+        self.waitForDeadline = waitForDeadline
     }
 
     /// A valid positive USD amount can fill the editor; this never saves an expense.
@@ -71,6 +79,7 @@ final class ReceiptScanViewModel {
     }
 
     /// Replaces any earlier scan and publishes only the latest uncancelled result.
+    /// A separate five-second deadline restores editing even if the reader ignores cancellation.
     /// - Returns: The owned task, allowing callers to await completion without owning its lifecycle.
     @discardableResult
     func read(_ photo: ReceiptScanPhoto) -> Task<Void, Never> {
@@ -78,36 +87,13 @@ final class ReceiptScanViewModel {
         let requestID = generation
         phase = .reading
         let reader = reader
+        startDeadline(for: requestID)
         let task = Task { [weak self] in
             do {
                 let lines = try await reader.recognize(photo)
-                guard !Task.isCancelled, let self, self.generation == requestID else { return }
-                let amounts = ReceiptAmountRules.candidates(in: lines)
-                self.candidates = amounts.map { value in
-                    Candidate(
-                        id: value.id, cents: value.cents,
-                        amount: (Decimal(value.cents) / 100).formatted(
-                            .currency(code: "USD").locale(self.locale)),
-                        context: value.context, note: Self.note(for: value.kind))
-                }
-                self.phase = .ready
-                self.recognition = nil
-                if amounts.count == 1, let only = amounts.first, only.kind == .price || only.kind == .total {
-                    self.select(only.id)
-                } else if amounts.isEmpty {
-                    self.notice =
-                        ReceiptAmountRules.containsUnsupportedCurrency(in: lines)
-                        ? "This version records USD. A different currency was detected; enter a USD amount manually."
-                        : "No clear amount was found. Try a sharper photo, or enter the amount manually."
-                } else {
-                    self.notice =
-                        "Choose the final total. Subtotal, tax, tip, and payment amounts can differ."
-                }
+                self?.finishReading(lines, for: requestID)
             } catch {
-                guard !Task.isCancelled, let self, self.generation == requestID else { return }
-                self.phase = .idle
-                self.recognition = nil
-                self.notice = "The photo couldn’t be read. Try again, or enter the amount manually."
+                self?.failReading(for: requestID)
             }
         }
         recognition = task
@@ -125,6 +111,8 @@ final class ReceiptScanViewModel {
     /// Invalidates in-flight permission/recognition results and discards all transient scan suggestions.
     func cancel() {
         generation = UUID()
+        deadline?.cancel()
+        deadline = nil
         recognition?.cancel()
         recognition = nil
         phase = .idle
@@ -133,6 +121,61 @@ final class ReceiptScanViewModel {
         amount = ""
         notice = nil
         offersSettings = false
+    }
+
+    private func startDeadline(for requestID: UUID) {
+        let waitForDeadline = waitForDeadline
+        deadline = Task { [weak self] in
+            do { try await waitForDeadline() } catch { return }
+            self?.expireReading(for: requestID)
+        }
+    }
+
+    /// Restores editing without waiting for synchronous Vision work to stop.
+    private func expireReading(for requestID: UUID) {
+        guard !Task.isCancelled, generation == requestID, phase == .reading else { return }
+        generation = UUID()
+        recognition?.cancel()
+        recognition = nil
+        deadline = nil
+        phase = .idle
+        notice = "Oops! Couldn’t catch that total. Try another photo, or enter the amount manually."
+    }
+
+    private func finishReading(_ lines: [String], for requestID: UUID) {
+        guard !Task.isCancelled, generation == requestID else { return }
+        deadline?.cancel()
+        deadline = nil
+        let amounts = ReceiptAmountRules.candidates(in: lines)
+        candidates = amounts.map { candidate(for: $0) }
+        phase = .ready
+        recognition = nil
+        if amounts.count == 1, let only = amounts.first, only.kind == .price || only.kind == .total {
+            select(only.id)
+        } else if amounts.isEmpty {
+            notice =
+                ReceiptAmountRules.containsUnsupportedCurrency(in: lines)
+                ? "This version records USD. A different currency was detected; enter a USD amount manually."
+                : "No clear amount was found. Try a sharper photo, or enter the amount manually."
+        } else {
+            notice = "Choose the final total. Subtotal, tax, tip, and payment amounts can differ."
+        }
+    }
+
+    private func candidate(for value: ReceiptAmount) -> Candidate {
+        Candidate(
+            id: value.id, cents: value.cents,
+            amount: (Decimal(value.cents) / 100).formatted(.currency(code: "USD").locale(locale)),
+            context: value.context, note: Self.note(for: value.kind))
+    }
+
+    private func failReading(for requestID: UUID) {
+        guard !Task.isCancelled, generation == requestID else { return }
+        deadline?.cancel()
+        deadline = nil
+        phase = .idle
+        recognition = nil
+        notice = "The photo couldn’t be read. Try again, or enter the amount manually."
     }
 
     private static func note(for kind: ReceiptAmount.Kind) -> String {

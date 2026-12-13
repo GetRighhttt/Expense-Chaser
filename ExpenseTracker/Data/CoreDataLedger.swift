@@ -66,55 +66,10 @@ final class CoreDataLedger {
         try context.performAndWait {
             let timeZone = TimeZone.current
             var snapshot = LedgerSnapshot(timeZone: timeZone)
-            snapshot.expenses = try fetch("LedgerExpense", ordered: true).map { object in
-                guard let category = ExpenseCategory(rawValue: try object.required("category")) else {
-                    throw corrupt()
-                }
-                var place: ExpensePlace?
-                if let name = object.value(forKey: "placeName") as? String {
-                    let latitude = try object.number("latitude").doubleValue
-                    let longitude = try object.number("longitude").doubleValue
-                    guard latitude.isFinite, longitude.isFinite, (-90...90).contains(latitude),
-                        (-180...180).contains(longitude)
-                    else { throw corrupt() }
-                    place = ExpensePlace(name: name, latitude: latitude, longitude: longitude)
-                }
-                return Expense(
-                    id: try object.required("id"), title: try object.required("title"),
-                    cents: try object.number("cents").intValue,
-                    date: try readDay("day", from: object, timeZone: timeZone), category: category,
-                    place: place)
-            }
-            for object in try fetch("LedgerBudget") {
-                let month: String = try object.required("month")
-                let cents = try object.number("cents").intValue
-                if let name = object.value(forKey: "category") as? String {
-                    guard let category = ExpenseCategory(rawValue: name) else { throw corrupt() }
-                    snapshot.categoryBudgetLimits[month, default: [:]][category] = cents
-                } else {
-                    snapshot.budgets[month] = cents
-                }
-            }
-            snapshot.bills = try fetch("LedgerBill", ordered: true).map { object in
-                guard let category = ExpenseCategory(rawValue: try object.required("category")),
-                    let frequency = BillFrequency(rawValue: try object.required("frequency"))
-                else { throw corrupt() }
-                var calendar = Calendar.current
-                calendar.timeZone = timeZone
-                return RecurringBill(
-                    id: try object.required("id"), title: try object.required("title"),
-                    cents: try object.number("cents").intValue, category: category, frequency: frequency,
-                    anchorDate: try readDay("anchor", from: object, timeZone: timeZone),
-                    nextDueDate: try readDay("due", from: object, timeZone: timeZone),
-                    isPaused: try object.number("paused").boolValue, calendar: calendar)
-            }
-            snapshot.billSettlements = try fetch("LedgerSettlement", ordered: true).map { object in
-                guard let bill = object.value(forKey: "bill") as? NSManagedObject else { throw corrupt() }
-                return BillSettlement(
-                    id: try object.required("id"), billID: try bill.required("id"),
-                    dueDate: try readDay("due", from: object, timeZone: timeZone),
-                    expenseID: object.value(forKey: "expenseID") as? UUID)
-            }
+            snapshot.expenses = try loadExpenses(timeZone: timeZone)
+            try loadBudgets(into: &snapshot)
+            snapshot.bills = try loadBills(timeZone: timeZone)
+            snapshot.billSettlements = try loadSettlements(timeZone: timeZone)
             try validate(snapshot)
             return snapshot
         }
@@ -147,6 +102,71 @@ final class CoreDataLedger {
                 context.rollback()
                 throw error
             }
+        }
+    }
+
+    /// Maps expense records on the context queue, preserving order and validating optional places.
+    private func loadExpenses(timeZone: TimeZone) throws -> [Expense] {
+        return try fetch("LedgerExpense", ordered: true).map { object in
+            guard let category = ExpenseCategory(rawValue: try object.required("category")) else {
+                throw corrupt()
+            }
+            var place: ExpensePlace?
+            if let name = object.value(forKey: "placeName") as? String {
+                let latitude = try object.number("latitude").doubleValue
+                let longitude = try object.number("longitude").doubleValue
+                guard latitude.isFinite, longitude.isFinite, (-90...90).contains(latitude),
+                    (-180...180).contains(longitude)
+                else { throw corrupt() }
+                place = ExpensePlace(name: name, latitude: latitude, longitude: longitude)
+            }
+            return Expense(
+                id: try object.required("id"), title: try object.required("title"),
+                cents: try object.number("cents").intValue,
+                date: try readDay("day", from: object, timeZone: timeZone), category: category,
+                place: place)
+        }
+    }
+
+    /// Fills overall and category limits without allowing managed objects to leave the context queue.
+    private func loadBudgets(into snapshot: inout LedgerSnapshot) throws {
+        for object in try fetch("LedgerBudget") {
+            let month: String = try object.required("month")
+            let cents = try object.number("cents").intValue
+            if let name = object.value(forKey: "category") as? String {
+                guard let category = ExpenseCategory(rawValue: name) else { throw corrupt() }
+                snapshot.categoryBudgetLimits[month, default: [:]][category] = cents
+            } else {
+                snapshot.budgets[month] = cents
+            }
+        }
+    }
+
+    /// Restores ordered schedules and interprets their civil dates in the snapshot's time zone.
+    private func loadBills(timeZone: TimeZone) throws -> [RecurringBill] {
+        return try fetch("LedgerBill", ordered: true).map { object in
+            guard let category = ExpenseCategory(rawValue: try object.required("category")),
+                let frequency = BillFrequency(rawValue: try object.required("frequency"))
+            else { throw corrupt() }
+            var calendar = Calendar.current
+            calendar.timeZone = timeZone
+            return RecurringBill(
+                id: try object.required("id"), title: try object.required("title"),
+                cents: try object.number("cents").intValue, category: category, frequency: frequency,
+                anchorDate: try readDay("anchor", from: object, timeZone: timeZone),
+                nextDueDate: try readDay("due", from: object, timeZone: timeZone),
+                isPaused: try object.number("paused").boolValue, calendar: calendar)
+        }
+    }
+
+    /// Restores occurrence history on the context queue, requiring a retained bill relationship.
+    private func loadSettlements(timeZone: TimeZone) throws -> [BillSettlement] {
+        return try fetch("LedgerSettlement", ordered: true).map { object in
+            guard let bill = object.value(forKey: "bill") as? NSManagedObject else { throw corrupt() }
+            return BillSettlement(
+                id: try object.required("id"), billID: try bill.required("id"),
+                dueDate: try readDay("due", from: object, timeZone: timeZone),
+                expenseID: object.value(forKey: "expenseID") as? UUID)
         }
     }
 

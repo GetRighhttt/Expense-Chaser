@@ -146,6 +146,102 @@ struct ReceiptScanTests {
         #expect(foreign.notice?.contains("different currency") == true)
     }
 
+    @Test @MainActor func deadlineRestoresManualEntryAndLateResultCannotReplaceIt() async {
+        let reader = DeferredReader()
+        let deadline = DeferredReader()
+        let tick = photo()
+        let model = ReceiptScanViewModel(
+            reader: reader, camera: StubCamera(), locale: Locale(identifier: "en_US"),
+            waitForDeadline: { _ = try await deadline.recognize(tick) })
+        let scan = model.read(photo(1))
+        await reader.waitForRequest(1)
+        await deadline.waitForRequest(0)
+        await deadline.finish(0, lines: [])
+        await reader.waitForCancellation(1)
+        #expect(model.phase == .idle)
+        #expect(model.candidates.isEmpty)
+        #expect(model.notice == "Oops! Couldn’t catch that total. Try another photo, or enter the amount manually.")
+        model.amount = "4.99"
+        #expect(model.confirmedCents == 499)
+        await reader.finish(1, lines: ["$99.00"])
+        await scan.value
+        #expect(model.confirmedCents == 499)
+        #expect(model.candidates.isEmpty)
+    }
+
+    @Test @MainActor func retryCanFinishWhileExpiredReaderStillHasNotReturned() async {
+        let reader = DeferredReader()
+        let deadline = DeferredReader()
+        let tick = photo()
+        let model = ReceiptScanViewModel(
+            reader: reader, camera: StubCamera(), locale: Locale(identifier: "en_US"),
+            waitForDeadline: { _ = try await deadline.recognize(tick) })
+        let old = model.read(photo(1))
+        await reader.waitForRequest(1)
+        await deadline.waitForRequest(0)
+        await deadline.finish(0, lines: [])
+        await reader.waitForCancellation(1)
+        let retry = model.read(photo(2))
+        await reader.waitForRequest(2)
+        await deadline.waitForRequest(0)
+        await reader.finish(2, lines: ["$20.00"])
+        await retry.value
+        await deadline.waitForCancellation(0)
+        await deadline.finish(0, lines: [])
+        await reader.finish(1, lines: ["$10.00"])
+        await old.value
+        #expect(model.confirmedCents == 2000)
+        #expect(model.notice == nil)
+    }
+
+    @Test @MainActor func completionAndDismissalCancelTheirDeadlines() async {
+        let reader = DeferredReader()
+        let deadline = DeferredReader()
+        let tick = photo()
+        let model = ReceiptScanViewModel(
+            reader: reader, camera: StubCamera(), locale: Locale(identifier: "en_US"),
+            waitForDeadline: { _ = try await deadline.recognize(tick) })
+        let scan = model.read(photo(1))
+        await reader.waitForRequest(1)
+        await deadline.waitForRequest(0)
+        await reader.finish(1, lines: ["$12.00"])
+        await scan.value
+        await deadline.waitForCancellation(0)
+        await deadline.finish(0, lines: [])
+        #expect(model.confirmedCents == 1200)
+        let cancelled = model.read(photo(2))
+        await reader.waitForRequest(2)
+        await deadline.waitForRequest(0)
+        model.cancel()
+        await reader.waitForCancellation(2)
+        await deadline.finish(0, lines: [])
+        await reader.finish(2, lines: ["$30.00"])
+        await cancelled.value
+        #expect(model.phase == .idle)
+        #expect(model.notice == nil)
+        #expect(model.confirmedCents == nil)
+    }
+
+    @Test @MainActor func recognitionFailureCancelsDeadlineAndKeepsManualFallback() async {
+        let reader = DeferredReader()
+        let deadline = DeferredReader()
+        let tick = photo()
+        let model = ReceiptScanViewModel(
+            reader: reader, camera: StubCamera(),
+            waitForDeadline: { _ = try await deadline.recognize(tick) })
+        let scan = model.read(photo(1))
+        await reader.waitForRequest(1)
+        await deadline.waitForRequest(0)
+        await reader.fail(1)
+        await scan.value
+        await deadline.waitForCancellation(0)
+        await deadline.finish(0, lines: [])
+        #expect(model.phase == .idle)
+        #expect(model.notice == "The photo couldn’t be read. Try again, or enter the amount manually.")
+        model.amount = "4.99"
+        #expect(model.confirmedCents == 499)
+    }
+
     @Test func visionRecognizesPrintedTotalInRealFixture() async throws {
         let url = try #require(Bundle.module.url(forResource: "review-receipt", withExtension: "png"))
         let photo = ReceiptScanPhoto(data: try Data(contentsOf: url), orientation: 1)
@@ -201,11 +297,17 @@ private final class StubCamera: ReceiptCameraAuthorizing {
 private actor DeferredReader: ReceiptTextRecognizing {
     private var pending: [UInt8: CheckedContinuation<[String], Error>] = [:]
     private var waiters: [UInt8: CheckedContinuation<Void, Never>] = [:]
+    private var cancellations: Set<UInt8> = []
+    private var cancellationWaiters: [UInt8: CheckedContinuation<Void, Never>] = [:]
     func recognize(_ photo: ReceiptScanPhoto) async throws -> [String] {
         let id = photo.data.first ?? 0
-        return try await withCheckedThrowingContinuation { continuation in
-            pending[id] = continuation
-            waiters.removeValue(forKey: id)?.resume()
+        return try await withTaskCancellationHandler {
+            try await withCheckedThrowingContinuation { continuation in
+                pending[id] = continuation
+                waiters.removeValue(forKey: id)?.resume()
+            }
+        } onCancel: {
+            Task { await self.recordCancellation(id) }
         }
     }
     func waitForRequest(_ id: UInt8) async {
@@ -213,4 +315,16 @@ private actor DeferredReader: ReceiptTextRecognizing {
         await withCheckedContinuation { waiters[id] = $0 }
     }
     func finish(_ id: UInt8, lines: [String]) { pending.removeValue(forKey: id)?.resume(returning: lines) }
+    func fail(_ id: UInt8) { pending.removeValue(forKey: id)?.resume(throwing: FailedReader.Failure()) }
+    func waitForCancellation(_ id: UInt8) async {
+        if cancellations.remove(id) != nil { return }
+        await withCheckedContinuation { cancellationWaiters[id] = $0 }
+    }
+    private func recordCancellation(_ id: UInt8) {
+        if let waiter = cancellationWaiters.removeValue(forKey: id) {
+            waiter.resume()
+        } else {
+            cancellations.insert(id)
+        }
+    }
 }

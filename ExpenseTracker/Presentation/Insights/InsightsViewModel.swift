@@ -54,45 +54,13 @@ final class InsightsViewModel {
                 expenses: ledger.actualExpenses, month: ledger.month, now: now(), calendar: calendar
             )
         else { return nil }
-        let headline: String
-        let detail: String
-        let direction: InsightsComparisonPresentation.Direction
-        if let ratio = value.changeRatio {
-            let percentage = abs(ratio).formatted(.percent.precision(.fractionLength(0...1)))
-            if value.differenceCents > 0 {
-                headline = "\(ledger.money(value.differenceCents)) more"
-                detail = "\(percentage) higher spending"
-                direction = .higher
-            } else if value.differenceCents < 0 {
-                headline = "\(ledger.money(-value.differenceCents)) less"
-                detail = "\(percentage) lower spending"
-                direction = .lower
-            } else {
-                headline = "The same amount"
-                detail = "No change in spending"
-                direction = .unchanged
-            }
-        } else {
-            headline = value.currentCents == 0 ? "A quiet stretch" : "No previous spending"
-            detail =
-                value.currentCents == 0
-                ? "No spending in either period" : "There’s no earlier amount to compare by percentage."
-            direction = .noBaseline
-        }
-        let scope: String
-        switch value.scope {
-        case .matchedDays(let count):
-            scope =
-                "Comparing the first \(count) \(count == 1 ? "day" : "days") of each month. Extra days stay in your month total above."
-        case .fullMonths:
-            scope = "Comparing both full months, including their different lengths."
-        }
+        let summary = comparisonSummary(for: value)
         return InsightsComparisonPresentation(
-            headline: headline, detail: detail,
+            headline: summary.headline, detail: summary.detail,
             currentRange: rangeLabel(value.currentPeriod), previousRange: rangeLabel(value.previousPeriod),
             currentAmount: ledger.money(value.currentCents),
             previousAmount: ledger.money(value.previousCents),
-            scope: scope, direction: direction
+            scope: scopeLabel(value.scope), direction: summary.direction
         )
     }
 
@@ -123,6 +91,37 @@ final class InsightsViewModel {
         switch selection.filter {
         case .day(let date): date.formatted(.dateTime.weekday(.wide).month(.wide).day().year())
         case .category(_, let month): month.formatted(.dateTime.month(.wide).year())
+        }
+    }
+
+    /// Formats the spending-change headline, detail, and direction.
+    private func comparisonSummary(for value: SpendingComparison) -> (
+        headline: String, detail: String, direction: InsightsComparisonPresentation.Direction
+    ) {
+        guard let ratio = value.changeRatio else {
+            return (
+                value.currentCents == 0 ? "A quiet stretch" : "No previous spending",
+                value.currentCents == 0
+                    ? "No spending in either period" : "There’s no earlier amount to compare by percentage.",
+                .noBaseline
+            )
+        }
+        let percentage = abs(ratio).formatted(.percent.precision(.fractionLength(0...1)))
+        if value.differenceCents > 0 {
+            return ("\(ledger.money(value.differenceCents)) more", "\(percentage) higher spending", .higher)
+        } else if value.differenceCents < 0 {
+            return ("\(ledger.money(-value.differenceCents)) less", "\(percentage) lower spending", .lower)
+        } else {
+            return ("The same amount", "No change in spending", .unchanged)
+        }
+    }
+
+    private func scopeLabel(_ scope: SpendingComparison.Scope) -> String {
+        switch scope {
+        case .matchedDays(let count):
+            "Comparing the first \(count) \(count == 1 ? "day" : "days") of each month. Extra days stay in your month total above."
+        case .fullMonths:
+            "Comparing both full months, including their different lengths."
         }
     }
 
