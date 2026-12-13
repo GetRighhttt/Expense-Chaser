@@ -32,6 +32,7 @@ final class ReceiptScanViewModel {
     private let camera: any ReceiptCameraAuthorizing
     private let locale: Locale
     private let waitForDeadline: @Sendable () async throws -> Void
+    private let taskScope = ViewModelTaskScope()
     private var deadline: Task<Void, Never>?
     private var recognition: Task<Void, Never>?
     private var generation = UUID()
@@ -94,14 +95,18 @@ final class ReceiptScanViewModel {
         phase = .reading
         let reader = reader
         startDeadline(for: requestID)
-        let task = Task { [weak self] in
-            do {
-                let lines = try await reader.recognize(photo)
+        let task = Task.scoped(
+            to: taskScope,
+            operation: {
+                try await reader.recognize(photo)
+            },
+            onSuccess: { [weak self] lines in
                 self?.finishReading(lines, for: requestID)
-            } catch {
+            },
+            onFailure: { [weak self] _ in
                 self?.failReading(for: requestID)
             }
-        }
+        )
         recognition = task
         return task
     }
@@ -117,9 +122,8 @@ final class ReceiptScanViewModel {
     /// Invalidates in-flight permission/recognition results and discards all transient scan suggestions.
     func cancel() {
         generation = UUID()
-        deadline?.cancel()
+        taskScope.cancelAll()
         deadline = nil
-        recognition?.cancel()
         recognition = nil
         phase = .idle
         candidates = []
@@ -131,7 +135,7 @@ final class ReceiptScanViewModel {
 
     private func startDeadline(for requestID: UUID) {
         let waitForDeadline = waitForDeadline
-        deadline = Task { [weak self] in
+        deadline = Task.scoped(to: taskScope) { [weak self] in
             do { try await waitForDeadline() } catch { return }
             self?.expireReading(for: requestID)
         }

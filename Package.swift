@@ -33,7 +33,7 @@ let package = Package(
                 "Domain", "Data/ExpenseStore.swift", "Data/CoreDataLedger.swift",
                 "Data/LedgerCoreDataModel.swift", "Data/LegacyLedgerArchive.swift",
                 "Data/ReceiptTextRecognizing.swift", "Data/VisionReceiptReader.swift",
-                "Presentation/Scanning/ReceiptScanViewModel.swift",
+                "Presentation/Scanning/ReceiptScanViewModel.swift", "Presentation/Concurrency",
                 "Presentation/Calendar/CalendarSettingsViewModel.swift",
                 "Presentation/Activity/LedgerViewModel.swift",
                 "Presentation/Activity/ExpenseHeaderScene.swift",

@@ -51,7 +51,7 @@ swift test
 xcrun swift-format lint --recursive --strict ExpenseTracker Tests UITests Package.swift
 ```
 
-The core suite has 55 tests. Physical iPhone 17 Pro checks cover onboarding, add/edit/relaunch, CalendarKit navigation, live merchant search and maps, category budgets, confirmed recurring payments, insight drill-downs, and accessibility-size calendar selection. The README gallery adds a light-mode device capture pass. These checks do not establish complete VoiceOver or accessibility coverage.
+The core suite has 59 tests. Physical iPhone 17 Pro checks cover onboarding, add/edit/relaunch, CalendarKit navigation, live merchant search and maps, category budgets, confirmed recurring payments, insight drill-downs, and accessibility-size calendar selection. The README gallery adds a light-mode device capture pass. These checks do not establish complete VoiceOver or accessibility coverage.
 
 `--ui-testing` uses a separate ledger and preference suite. `--reset-ui-testing` clears only those test records. Both are Debug-only. The `testReadmeGallery` workflow also uses `--readme-gallery` and a demo ledger supplied through its test environment; light appearance applies only to that capture process. Normal installations start empty and follow the device appearance.
 
@@ -66,6 +66,8 @@ The core suite has 55 tests. Physical iPhone 17 Pro checks cover onboarding, add
 Remaining work includes calendar spending intensity, bill editing/ending and reminders, CSV export, and currency selection.
 
 ## Receipt scanning and seasonal presentation
+
+The scanners launch work through `Task.scoped(to:operation:onSuccess:onFailure:)`. `ViewModelTaskScope` tracks handles, removes completed tasks, and cancels outstanding tasks on explicit cleanup or scope release. Callbacks run on the main actor and capture the ViewModel weakly. Cancellation skips result callbacks. Each operation supplies its own background execution where needed. This provides task ownership similar to Kotlin’s `viewModelScope`; screen dismissal still calls the ViewModel’s explicit cleanup method.
 
 `ReceiptScanViewModel` owns camera authorization, recognition task cancellation, a five-second deadline, stale-result suppression and display-ready USD candidates. The deadline restores retry and manual entry immediately, even if recognition has not returned. Expired results cannot replace manual entry or a newer scan. `VisionReceiptReader` runs each scan in an independent background task, forwards cancellation to Vision, and groups text fragments by physical receipt row; domain `ReceiptAmountRules` prioritizes totals, labels other candidates and rejects known explicit foreign-currency markers. Scan images exist only as transient recognition input. Vision may hold transient image bytes until its synchronous work returns. No photo is stored on the ViewModel or ledger, written to disk by the app, logged or uploaded. Use amount fills only the unsaved editor amount; title/date/category and Save remain explicit. New scanner persistence fields or a Core Data migration were not introduced.
 

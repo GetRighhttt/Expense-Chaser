@@ -62,7 +62,7 @@ Select the `ExpenseTracker` scheme, choose your development team, and run on an 
 swift test
 ```
 
-The core suite has 55 passing tests, including real Vision OCR, receipt amount selection, five-second timeout recovery, cancellation, and late-result handling. Physical-iPhone checks cover expense persistence, bill payments, category budgets, insight drill-downs, maps, and larger text. See the [engineering notes](docs/ENGINEERING.md) for build commands, calendar behavior, and remaining checks. Earlier dark-mode captures are in [media](media).
+The core suite has 59 passing tests, including real Vision OCR, receipt amount selection, five-second timeout recovery, cancellation, and late-result handling. Physical-iPhone checks cover expense persistence, bill payments, category budgets, insight drill-downs, maps, and larger text. See the [engineering notes](docs/ENGINEERING.md) for build commands, calendar behavior, and remaining checks. Earlier dark-mode captures are in [media](media).
 
 Questions and feedback: stefanbusiness95@gmail.com
 
