@@ -1,8 +1,8 @@
 # Expense Chaser 1.0.0 release guide
 
-**Not submitted. Stop before Submit so Stefan can review.**
+**Last recorded December 12, 2026: ready to submit, final Submit for Review not pressed.** See the [submission check](submission-check.md). This guide records that preparation session; live App Store Connect status has not been rechecked.
 
-## Current candidate
+## Archived candidate
 
 - Public name: **Expense Chaser**. Subtitle: **Everyday spending, simplified**.
 - Version **1.0.0 (2)**, source **cff979703bd6d4941594cc1dccd0ee66d5526c91**. Rename source `b65d944`; build 2 adds the approved penny/train app icon and build number.
@@ -12,26 +12,25 @@
 - Local Apple Distribution IPA: `build/releases/1.0.0/chaser-build2-distribution/ExpenseTracker.ipa`. Strict signature verification passed.
 - [Artifact identities](archive.json). Prior build 1 metadata is retained in archive-build1.json.
 
-## App Store Connect state
+Current source includes the later five-second scan deadline and focused scan, ledger-loading and insights cleanup (`e79abbf`). Those changes passed 55 core tests and a generic iOS Debug build. They are not included in the build 2 archive, screenshots or reviewer recording below. A release containing them needs a new archive and release verification.
+
+## Last recorded App Store Connect state
 
 [Expense Chaser version draft](https://appstoreconnect.apple.com/apps/6846503178/distribution/ios/version/inflight), app ID **6846503178**.
 
 - Approved name and subtitle saved. Finance primary category, Productivity secondary, content-rights answer saved after Stefan’s confirmation. Age rating 4+.
 - Description, promotional text, keywords, support URL, copyright, version and reviewer contact saved. Sign-in required off.
 - Seven store screenshots uploaded. [Media notes](screenshots/README.md).
-- Privacy response prepared and publishing confirmed by Stefan. Final published state should be rechecked with the restored browser connection.
+- Privacy published as Data Not Collected, with the privacy policy URL populated.
 - Free launch. Stefan changed availability to **all 175 countries/regions**. Mac and Vision Pro opt-ins were turned off for this iPhone release. Regional security/AIGC entries showed Active at the last read.
-- Build 1 processed and was selected before the icon change. **Build 2 upload succeeded and entered processing; its processing and replacement selection are not yet verified in the browser.**
-- Default automatic release after approval was selected. No Add for Review or Submit action performed.
+- Build 2 processed, replaced build 1, and remained selected after Save and reload.
+- Reviewer notes and the private build 2 walkthrough attachment were saved and verified after reload.
+- The product page header was saved and checked in the iPhone preview.
+- Automatic release after approval selected. Add for Review validation succeeded; Draft Submission showed Item Ready to Submit for 1.0.0 (2). Final Submit for Review was not pressed.
 
-## Remaining before Stefan’s Submit review
+## Before submission
 
-Computer-use automation disconnected and remains unavailable despite reconnect/reset attempts. Complete these saved-draft actions when restored:
-
-1. Verify build 2 processed, replace selected build 1 with build 2 and save.
-2. Paste [reviewer notes](reviewer-notes.md) and attach [the build 2 physical clip](video/Expense-Chaser-App-Review-1.0.0-2-iPhone.mp4). Save and verify both.
-3. Recheck screenshots, privacy label, pricing/availability, regional declarations and automatic-release setting against the saved state.
-4. Run Apple’s Add for Review validation, resolve any remaining required fields, and **stop before Submit for Review** for Stefan.
+Review the [dated submission check](submission-check.md) against the live draft before continuing. Confirm which source should ship: the recorded build 2 archive or a new build containing the scan deadline. A new build needs fresh archive identity, upload selection and release verification. Stefan requested a final review before Submit for Review.
 
 ## Verification
 

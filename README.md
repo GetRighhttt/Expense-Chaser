@@ -22,7 +22,7 @@ Captured on a physical iPhone 17 Pro with an isolated demo ledger. Tap an image 
 
 ## Features
 
-- Optionally scan a receipt or price tag on-device, review the suggested USD amount, and fill the expense form. Photos are discarded; saving remains explicit.
+- Optionally scan a receipt or price tag on-device, review the suggested USD amount, and fill the expense form. Scans stop waiting after five seconds and let you retry or enter the amount manually. Photos are transient; saving remains explicit.
 - Record and edit expenses, search purchases, filter by month or category, and undo a deletion.
 - Set monthly and category budgets, copy last month's limits, and inspect contributing purchases.
 - Plan weekly, monthly, and yearly bills. Confirm the actual payment amount and date, skip an occurrence, or pause the schedule.
@@ -34,7 +34,7 @@ The ledger is stored on-device. This version records USD and starts with an empt
 
 ## Architecture and technology
 
-SwiftUI views render Observation-backed ViewModels. Domain code owns money, budgets, and recurrence rules. Data code owns storage and calendar access. Views own navigation, focus, map cameras, and animation.
+SwiftUI views render Observation-backed ViewModels. Domain code owns money, budgets, and recurrence rules. Data code owns storage, on-device text recognition, and calendar access. Views own navigation, focus, map cameras, and animation.
 
 | Area | Implementation |
 | --- | --- |
@@ -62,7 +62,7 @@ Select the `ExpenseTracker` scheme, choose your development team, and run on an 
 swift test
 ```
 
-The core suite has 51 passing tests, including real Vision OCR, receipt amount selection and cancellation. Physical-iPhone checks cover expense persistence, bill payments, category budgets, insight drill-downs, maps, and larger text. See the [engineering notes](docs/ENGINEERING.md) for build commands, calendar behavior, and remaining checks. Earlier dark-mode captures are in [media](media).
+The core suite has 55 passing tests, including real Vision OCR, receipt amount selection, five-second timeout recovery, cancellation, and late-result handling. Physical-iPhone checks cover expense persistence, bill payments, category budgets, insight drill-downs, maps, and larger text. See the [engineering notes](docs/ENGINEERING.md) for build commands, calendar behavior, and remaining checks. Earlier dark-mode captures are in [media](media).
 
 Questions and feedback: stefanbusiness95@gmail.com
 

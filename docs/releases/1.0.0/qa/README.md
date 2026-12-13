@@ -4,9 +4,11 @@
 - 51 core tests / 9 suites passed after rename (`b65d944`). Build 2 adds only the icon and build number.
 - Renamed Release build 1: 2 physical tests passed (main flow/persistence and scanner manual review). Final archived build 2: main-flow walkthrough passed using Xcode screen recording, no test-only seeded/reset flags.
 - Physical device: iPhone 17 Pro, iOS 27.3 RC (24C65). Review records remain nonpersonal samples.
-- Final archive and local distribution export succeeded. Strict Apple Distribution signature verification passed. Xcode upload of build 2 succeeded; processing/selection still needs browser verification.
+- Final archive and local distribution export succeeded. Strict Apple Distribution signature verification passed. Xcode upload of build 2 succeeded. The later [submission check](../submission-check.md) records build 2 selected after reload and Add for Review validation passed.
 - Seven medium-size store frames were inspected and uploaded: Activity, Add expense, Calendar, Budgets, Insights, Places, Bills. None contains the previous product name, and their displayed UI is unchanged by the rename/icon revision. Existing Introduction captures show the old name and are not store uploads.
-- Current reviewer clip and exact edit ranges: [video notes](../video/README.md). Not yet attached because the computer-use connection closed.
+- Current reviewer clip and exact edit ranges: [video notes](../video/README.md). The later [submission check](../submission-check.md) records the private attachment saved and verified after reload.
+
+Current source has a five-second scanner deadline and focused readability cleanup after build 2. On December 13, 55 core tests passed, including deadline recovery, late-result suppression, retry and cancellation; the generic iOS Debug build passed. Physical verification of this later source remains pending.
 
 Earlier feature and device evidence follows; its version/build/source references describe the prior candidate.
 

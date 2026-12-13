@@ -6,7 +6,7 @@
 ExpenseTracker/
   App/             Dependency composition, launch flow, tabs and settings
   Domain/          Expenses, money validation, budgets, recurrence and comparisons
-  Data/            Core Data records, legacy migration and Apple Calendar writes
+  Data/            Core Data records, legacy migration, Vision OCR and Calendar writes
   Presentation/    Feature ViewModels, screens, maps and motion
 Tests/             Swift Testing domain, persistence and ViewModel tests
 UITests/           Isolated iPhone workflow and screenshot checks
@@ -51,7 +51,7 @@ swift test
 xcrun swift-format lint --recursive --strict ExpenseTracker Tests UITests Package.swift
 ```
 
-The core suite has 51 tests. Physical iPhone 17 Pro checks cover onboarding, add/edit/relaunch, CalendarKit navigation, live merchant search and maps, category budgets, confirmed recurring payments, insight drill-downs, and accessibility-size calendar selection. The README gallery adds a light-mode device capture pass. These checks do not establish complete VoiceOver or accessibility coverage.
+The core suite has 55 tests. Physical iPhone 17 Pro checks cover onboarding, add/edit/relaunch, CalendarKit navigation, live merchant search and maps, category budgets, confirmed recurring payments, insight drill-downs, and accessibility-size calendar selection. The README gallery adds a light-mode device capture pass. These checks do not establish complete VoiceOver or accessibility coverage.
 
 `--ui-testing` uses a separate ledger and preference suite. `--reset-ui-testing` clears only those test records. Both are Debug-only. The `testReadmeGallery` workflow also uses `--readme-gallery` and a demo ledger supplied through its test environment; light appearance applies only to that capture process. Normal installations start empty and follow the device appearance.
 
@@ -67,8 +67,8 @@ Remaining work includes calendar spending intensity, bill editing/ending and rem
 
 ## Receipt scanning and seasonal presentation
 
-`ReceiptScanViewModel` owns camera authorization, recognition task cancellation, stale-result suppression and display-ready USD candidates. `VisionReceiptReader` groups text fragments by physical receipt row on a background actor; domain `ReceiptAmountRules` prioritizes totals, labels other candidates and rejects known explicit foreign-currency markers. Scan images exist only as transient recognition input. No photo is stored on the ViewModel or ledger, written to disk by the app, logged or uploaded. Use amount fills only the unsaved editor amount; title/date/category and Save remain explicit. New scanner persistence fields or a Core Data migration were not introduced.
+`ReceiptScanViewModel` owns camera authorization, recognition task cancellation, a five-second deadline, stale-result suppression and display-ready USD candidates. The deadline restores retry and manual entry immediately, even if recognition has not returned. Expired results cannot replace manual entry or a newer scan. `VisionReceiptReader` runs each scan in an independent background task, forwards cancellation to Vision, and groups text fragments by physical receipt row; domain `ReceiptAmountRules` prioritizes totals, labels other candidates and rejects known explicit foreign-currency markers. Scan images exist only as transient recognition input. Vision may hold transient image bytes until its synchronous work returns. No photo is stored on the ViewModel or ledger, written to disk by the app, logged or uploaded. Use amount fills only the unsaved editor amount; title/date/category and Save remain explicit. New scanner persistence fields or a Core Data migration were not introduced.
 
-The test package bundles a nonpersonal OCR fixture; real Vision recognizes Total USD 11.87, alongside parser, permission, cancellation and selection checks. Stefan confirmed the same amount through live camera capture on the physical iPhone. Release evidence is in [the version 1.0.0 guide](releases/1.0.0/README.md).
+The test package bundles a nonpersonal OCR fixture; real Vision recognizes Total USD 11.87, alongside parser, permission, deadline, cancellation, retry and selection checks. Stefan confirmed the same amount through live camera capture on the physical iPhone. Release evidence is in [the version 1.0.0 guide](releases/1.0.0/README.md).
 
 `ExpenseHeaderScene` maps the selected month’s anchor date to twelve Gregorian seasonal assets in the device time zone. It changes presentation, not ledger period boundaries or calculations. Spending totals precede the compact complete scene. Month controls use explicit plain button styling to avoid SwiftUI List-row action aggregation. All twelve selected-month views were captured and visually reviewed.
