@@ -20,7 +20,8 @@ enum LegacyLedgerReader {
         guard (1...2).contains(archive.version) else { throw CocoaError(.coderReadCorrupt) }
         let timeZone = TimeZone.current
         let expenses = try archive.expenses.map { try $0.expense(timeZone: timeZone) }
-        guard Set(expenses.map(\.id)).count == expenses.count,
+        guard
+            Set(expenses.map(\.id)).count == expenses.count,
             archive.budgets.values.allSatisfy({ $0 > 0 && $0 <= ExpenseRules.maximumCents })
         else {
             throw CocoaError(.coderReadCorrupt)
@@ -28,7 +29,9 @@ enum LegacyLedgerReader {
         let categoryLimits = try archive.categoryBudgetLimits.mapValues { limits in
             try Dictionary(
                 uniqueKeysWithValues: limits.map { name, cents in
-                    guard let category = ExpenseCategory(rawValue: name), cents > 0,
+                    guard
+                        let category = ExpenseCategory(rawValue: name),
+                        cents > 0,
                         cents <= ExpenseRules.maximumCents
                     else {
                         throw CocoaError(.coderReadCorrupt)
@@ -38,7 +41,8 @@ enum LegacyLedgerReader {
         }
         let bills = try archive.bills.map { try $0.bill(timeZone: timeZone) }
         let settlements = try archive.billSettlements.map { try $0.settlement(timeZone: timeZone) }
-        guard Set(bills.map(\.id)).count == bills.count,
+        guard
+            Set(bills.map(\.id)).count == bills.count,
             Set(settlements.map(\.id)).count == settlements.count,
             settlements.allSatisfy({ settlement in bills.contains { $0.id == settlement.billID } })
         else {
@@ -107,10 +111,14 @@ struct RecurringBillRecord: Codable {
 
     /// Restores and validates a schedule using the supplied zone for its civil dates.
     func bill(timeZone: TimeZone) throws -> RecurringBill {
-        guard let category = ExpenseCategory(rawValue: category),
+        guard
+            let category = ExpenseCategory(rawValue: category),
             let frequency = BillFrequency(rawValue: frequency),
-            let anchor = anchorDay.date(in: timeZone), let due = nextDueDay.date(in: timeZone)
-        else { throw CocoaError(.coderReadCorrupt) }
+            let anchor = anchorDay.date(in: timeZone),
+            let due = nextDueDay.date(in: timeZone)
+        else {
+            throw CocoaError(.coderReadCorrupt)
+        }
         let bill = RecurringBill(
             id: id, title: title, cents: cents, category: category, frequency: frequency, anchorDate: anchor,
             nextDueDate: due, isPaused: isPaused,
@@ -230,9 +238,12 @@ struct CivilDay: Codable {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = timeZone
         let components = DateComponents(year: year, month: month, day: day)
-        guard let date = calendar.date(from: components),
+        guard
+            let date = calendar.date(from: components),
             calendar.dateComponents([.year, .month, .day], from: date) == components
-        else { return nil }
+        else {
+            return nil
+        }
         return date
     }
 }
@@ -251,7 +262,10 @@ struct PlaceRecord: Codable {
 
     /// Restores a merchant location after validating finite coordinates and their bounds.
     func place() throws -> ExpensePlace {
-        guard latitude.isFinite, longitude.isFinite, (-90...90).contains(latitude),
+        guard
+            latitude.isFinite,
+            longitude.isFinite,
+            (-90...90).contains(latitude),
             (-180...180).contains(longitude)
         else {
             throw CocoaError(.coderReadCorrupt)

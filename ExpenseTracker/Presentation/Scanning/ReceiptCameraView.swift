@@ -31,7 +31,8 @@ struct ReceiptCameraView: UIViewControllerRepresentable {
             _ picker: UIImagePickerController,
             didFinishPickingMediaWithInfo info: [UIImagePickerController.InfoKey: Any]
         ) {
-            guard let image = info[.originalImage] as? UIImage,
+            guard
+                let image = info[.originalImage] as? UIImage,
                 let data = image.jpegData(compressionQuality: 0.85)
             else {
                 onCapture(nil)

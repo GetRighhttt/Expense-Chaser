@@ -56,9 +56,12 @@ final class ExpenseDayViewController: DayViewController {
         }
     }
     override func dayViewDidSelectEventView(_ eventView: EventView) {
-        guard let id = (eventView.descriptor as? Event)?.userInfo as? UUID,
+        guard
+            let id = (eventView.descriptor as? Event)?.userInfo as? UUID,
             let expense = expenses.first(where: { $0.id == id })
-        else { return }
+        else {
+            return
+        }
         onSelect?(expense)
     }
 }

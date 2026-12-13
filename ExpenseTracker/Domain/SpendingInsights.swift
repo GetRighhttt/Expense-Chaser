@@ -33,12 +33,15 @@ enum SpendingInsights {
     static func comparison(
         expenses: [Expense], month: Date, now: Date = .now, calendar: Calendar = .current
     ) -> SpendingComparison? {
-        guard let selectedMonth = calendar.dateInterval(of: .month, for: month),
+        guard
+            let selectedMonth = calendar.dateInterval(of: .month, for: month),
             let currentMonth = calendar.dateInterval(of: .month, for: now),
             selectedMonth.start <= currentMonth.start,
             let previousDate = calendar.date(byAdding: .month, value: -1, to: selectedMonth.start),
             let previousMonth = calendar.dateInterval(of: .month, for: previousDate)
-        else { return nil }
+        else {
+            return nil
+        }
 
         let currentPeriod: DateInterval
         let previousPeriod: DateInterval
@@ -49,9 +52,12 @@ enum SpendingInsights {
             }
             let elapsedDays = calendar.component(.day, from: now)
             let matchedDays = min(elapsedDays, previousDays.count)
-            guard let currentEnd = calendar.date(byAdding: .day, value: matchedDays, to: selectedMonth.start),
+            guard
+                let currentEnd = calendar.date(byAdding: .day, value: matchedDays, to: selectedMonth.start),
                 let previousEnd = calendar.date(byAdding: .day, value: matchedDays, to: previousMonth.start)
-            else { return nil }
+            else {
+                return nil
+            }
             currentPeriod = DateInterval(start: selectedMonth.start, end: currentEnd)
             previousPeriod = DateInterval(start: previousMonth.start, end: previousEnd)
             scope = .matchedDays(matchedDays)

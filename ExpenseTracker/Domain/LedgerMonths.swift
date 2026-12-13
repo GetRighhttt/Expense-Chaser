@@ -24,14 +24,24 @@ enum LedgerMonths {
             parts = key.split(separator: "-")
         } else {
             let identity = key.split(separator: ":")
-            guard identity.count == 4, identity[0] == String(describing: calendar.identifier),
+            guard
+                identity.count == 4,
+                identity[0] == String(describing: calendar.identifier),
                 let era = Int(identity[1])
-            else { return nil }
+            else {
+                return nil
+            }
             components.era = era
             components.isLeapMonth = identity[3] == "1"
             parts = identity[2].split(separator: "-")
         }
-        guard parts.count == 2, let year = Int(parts[0]), let month = Int(parts[1]) else { return nil }
+        guard
+            parts.count == 2,
+            let year = Int(parts[0]),
+            let month = Int(parts[1])
+        else {
+            return nil
+        }
         components.year = year
         components.month = month
         return calendar.date(from: components)

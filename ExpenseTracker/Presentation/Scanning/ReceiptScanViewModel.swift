@@ -54,7 +54,13 @@ final class ReceiptScanViewModel {
 
     /// Checks availability before requesting permission, returning false after cancellation or denial.
     func canOpenCamera() async -> Bool {
-        guard !Task.isCancelled, !requestingCamera, phase != .reading else { return false }
+        guard
+            !Task.isCancelled,
+            !requestingCamera,
+            phase != .reading
+        else {
+            return false
+        }
         notice = nil
         offersSettings = false
         guard camera.isAvailable else {
@@ -133,7 +139,13 @@ final class ReceiptScanViewModel {
 
     /// Restores editing without waiting for synchronous Vision work to stop.
     private func expireReading(for requestID: UUID) {
-        guard !Task.isCancelled, generation == requestID, phase == .reading else { return }
+        guard
+            !Task.isCancelled,
+            generation == requestID,
+            phase == .reading
+        else {
+            return
+        }
         generation = UUID()
         recognition?.cancel()
         recognition = nil
@@ -150,7 +162,11 @@ final class ReceiptScanViewModel {
         candidates = amounts.map { candidate(for: $0) }
         phase = .ready
         recognition = nil
-        if amounts.count == 1, let only = amounts.first, only.kind == .price || only.kind == .total {
+        if
+            amounts.count == 1,
+            let only = amounts.first,
+            only.kind == .price || only.kind == .total
+        {
             select(only.id)
         } else if amounts.isEmpty {
             notice =

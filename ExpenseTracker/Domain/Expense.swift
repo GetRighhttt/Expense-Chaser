@@ -58,9 +58,12 @@ enum ExpenseRules {
     static func dailyTotals(_ expenses: [Expense], month: Date, calendar: Calendar = .current) -> [(
         day: Date, cents: Int
     )] {
-        guard let interval = calendar.dateInterval(of: .month, for: month),
+        guard
+            let interval = calendar.dateInterval(of: .month, for: month),
             let days = calendar.range(of: .day, in: .month, for: month)
-        else { return [] }
+        else {
+            return []
+        }
         let totals = Dictionary(grouping: expenses) { calendar.startOfDay(for: $0.date) }.mapValues(total)
         return days.compactMap { day in
             guard let date = calendar.date(byAdding: .day, value: day - 1, to: interval.start) else {
@@ -77,15 +80,19 @@ enum ExpenseRules {
         let separator = formatter.decimalSeparator ?? "."
         let trimmed = input.trimmingCharacters(in: .whitespacesAndNewlines)
         let parts = trimmed.components(separatedBy: separator)
-        guard parts.count <= 2,
+        guard
+            parts.count <= 2,
             parts.allSatisfy({ $0.allSatisfy({ $0.isASCII && $0.isNumber }) }),
             parts.first?.isEmpty == false,
             parts.count == 1 || (parts[1].count <= 2 && !parts[1].isEmpty),
             let number = Decimal(
                 string: trimmed.replacingOccurrences(of: separator, with: "."),
                 locale: Locale(identifier: "en_US_POSIX")),
-            number > 0, number <= 999_999_999
-        else { return nil }
+            number > 0,
+            number <= 999_999_999
+        else {
+            return nil
+        }
         return NSDecimalNumber(decimal: number * 100).intValue
     }
 

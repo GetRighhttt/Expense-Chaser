@@ -23,7 +23,8 @@ struct ExpenseTrackerApp: App {
                     defaults.removePersistentDomain(forName: suite)
                     try? FileManager.default.removeItem(at: folder)
                 }
-                if ProcessInfo.processInfo.arguments.contains("--readme-gallery"),
+                if
+                    ProcessInfo.processInfo.arguments.contains("--readme-gallery"),
                     let json = ProcessInfo.processInfo.environment["EXPENSE_GALLERY_LEDGER"],
                     let data = json.data(using: .utf8)
                 {

@@ -21,11 +21,14 @@ struct InsightsView: View {
     }
 
     private var chartDay: Date? {
-        guard let selectedDay,
+        guard
+            let selectedDay,
             let item = model.dailyTotals.first(where: {
                 Calendar.current.isDate($0.day, inSameDayAs: selectedDay)
             })
-        else { return nil }
+        else {
+            return nil
+        }
         return item.day
     }
 

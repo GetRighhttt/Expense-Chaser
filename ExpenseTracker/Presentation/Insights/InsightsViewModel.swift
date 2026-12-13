@@ -53,7 +53,9 @@ final class InsightsViewModel {
             let value = SpendingInsights.comparison(
                 expenses: ledger.actualExpenses, month: ledger.month, now: now(), calendar: calendar
             )
-        else { return nil }
+        else {
+            return nil
+        }
         let summary = comparisonSummary(for: value)
         return InsightsComparisonPresentation(
             headline: summary.headline, detail: summary.detail,

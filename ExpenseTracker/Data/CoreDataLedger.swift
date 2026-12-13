@@ -115,9 +115,14 @@ final class CoreDataLedger {
             if let name = object.value(forKey: "placeName") as? String {
                 let latitude = try object.number("latitude").doubleValue
                 let longitude = try object.number("longitude").doubleValue
-                guard latitude.isFinite, longitude.isFinite, (-90...90).contains(latitude),
+                guard
+                    latitude.isFinite,
+                    longitude.isFinite,
+                    (-90...90).contains(latitude),
                     (-180...180).contains(longitude)
-                else { throw corrupt() }
+                else {
+                    throw corrupt()
+                }
                 place = ExpensePlace(name: name, latitude: latitude, longitude: longitude)
             }
             return Expense(
@@ -145,9 +150,12 @@ final class CoreDataLedger {
     /// Restores ordered schedules and interprets their civil dates in the snapshot's time zone.
     private func loadBills(timeZone: TimeZone) throws -> [RecurringBill] {
         return try fetch("LedgerBill", ordered: true).map { object in
-            guard let category = ExpenseCategory(rawValue: try object.required("category")),
+            guard
+                let category = ExpenseCategory(rawValue: try object.required("category")),
                 let frequency = BillFrequency(rawValue: try object.required("frequency"))
-            else { throw corrupt() }
+            else {
+                throw corrupt()
+            }
             var calendar = Calendar.current
             calendar.timeZone = timeZone
             return RecurringBill(
@@ -286,7 +294,8 @@ final class CoreDataLedger {
 
     /// Rejects invalid domain values, duplicate IDs, orphan settlements, and invalid coordinates.
     private func validate(_ snapshot: LedgerSnapshot) throws {
-        guard snapshot.expenses.allSatisfy(ExpenseRules.isValid),
+        guard
+            snapshot.expenses.allSatisfy(ExpenseRules.isValid),
             snapshot.bills.allSatisfy(RecurringBillRules.isValid),
             Set(snapshot.expenses.map(\.id)).count == snapshot.expenses.count,
             Set(snapshot.bills.map(\.id)).count == snapshot.bills.count,
@@ -298,12 +307,19 @@ final class CoreDataLedger {
             snapshot.billSettlements.allSatisfy({ settlement in
                 snapshot.bills.contains { $0.id == settlement.billID }
             })
-        else { throw corrupt() }
+        else {
+            throw corrupt()
+        }
         for expense in snapshot.expenses {
             if let place = expense.place {
-                guard place.latitude.isFinite, place.longitude.isFinite,
-                    (-90...90).contains(place.latitude), (-180...180).contains(place.longitude)
-                else { throw corrupt() }
+                guard
+                    place.latitude.isFinite,
+                    place.longitude.isFinite,
+                    (-90...90).contains(place.latitude),
+                    (-180...180).contains(place.longitude)
+                else {
+                    throw corrupt()
+                }
             }
         }
     }

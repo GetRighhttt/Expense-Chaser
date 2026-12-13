@@ -77,17 +77,24 @@ enum RecurringBillRules {
         case .weekly:
             return calendar.date(byAdding: .day, value: 7, to: due)
         case .monthly:
-            guard let month = calendar.dateInterval(of: .month, for: due)?.start,
+            guard
+                let month = calendar.dateInterval(of: .month, for: due)?.start,
                 let nextMonth = calendar.date(byAdding: .month, value: 1, to: month)
-            else { return nil }
+            else {
+                return nil
+            }
             return anchoredDay(
                 calendar.component(.day, from: bill.anchorDate), in: nextMonth, calendar: calendar)
         case .yearly:
             let anchor = calendar.dateComponents([.month, .day], from: bill.anchorDate)
             let year = calendar.component(.year, from: due) + 1
-            guard let month = anchor.month, let day = anchor.day,
+            guard
+                let month = anchor.month,
+                let day = anchor.day,
                 let nextMonth = calendar.date(from: DateComponents(year: year, month: month, day: 1))
-            else { return nil }
+            else {
+                return nil
+            }
             return anchoredDay(day, in: nextMonth, calendar: calendar)
         }
     }

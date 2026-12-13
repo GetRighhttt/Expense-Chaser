@@ -16,9 +16,12 @@ struct BundledDocumentView: View {
     let resource: String
 
     private var paragraphs: [String]? {
-        guard let url = Bundle.main.url(forResource: resource, withExtension: "md"),
+        guard
+            let url = Bundle.main.url(forResource: resource, withExtension: "md"),
             let text = try? String(contentsOf: url, encoding: .utf8)
-        else { return nil }
+        else {
+            return nil
+        }
         return text.components(separatedBy: "\n\n").filter { !$0.isEmpty }
     }
 

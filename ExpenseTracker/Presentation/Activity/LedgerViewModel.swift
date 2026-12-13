@@ -116,7 +116,13 @@ final class LedgerViewModel {
         }
     }
     func save(_ expense: Expense, exportToCalendar: Bool = true) async -> Bool {
-        guard phase == .ready, !isSaving, ExpenseRules.isValid(expense) else { return false }
+        guard
+            phase == .ready,
+            !isSaving,
+            ExpenseRules.isValid(expense)
+        else {
+            return false
+        }
         let isNew = !expenses.contains { $0.id == expense.id }
         var next = expenses
         if let index = next.firstIndex(where: { $0.id == expense.id }) {
@@ -190,9 +196,12 @@ final class LedgerViewModel {
     }
 
     func markBillPaid(_ bill: RecurringBill, cents: Int, date: Date) async -> Bool {
-        guard let index = unsettledBillIndex(bill),
+        guard
+            let index = unsettledBillIndex(bill),
             let nextDate = RecurringBillRules.nextDueDate(for: bill)
-        else { return false }
+        else {
+            return false
+        }
         let paymentDate = Calendar.current.startOfDay(for: date)
         let expense = Expense(title: bill.title, cents: cents, date: paymentDate, category: bill.category)
         guard ExpenseRules.isValid(expense), paymentDate <= Calendar.current.startOfDay(for: .now) else {
@@ -207,15 +216,20 @@ final class LedgerViewModel {
             await persist(
                 expenses: expenses + [expense], budgets: budgets, bills: nextBills,
                 billSettlements: billSettlements + [settlement])
-        else { return false }
+        else {
+            return false
+        }
         calendarNotice = calendarExport?.exportNewExpense(expense, currency: currency)
         return true
     }
 
     func skipBill(_ bill: RecurringBill) async -> Bool {
-        guard let index = unsettledBillIndex(bill),
+        guard
+            let index = unsettledBillIndex(bill),
             let nextDate = RecurringBillRules.nextDueDate(for: bill)
-        else { return false }
+        else {
+            return false
+        }
         var nextBills = bills
         nextBills[index].nextDueDate = nextDate
         let settlement = BillSettlement(id: bill.occurrenceID, billID: bill.id, dueDate: bill.nextDueDate)
@@ -236,8 +250,11 @@ final class LedgerViewModel {
 
     private func unsettledBillIndex(_ bill: RecurringBill) -> Int? {
         guard phase == .ready, !isSaving else { return nil }
-        guard let index = bills.firstIndex(where: { $0.id == bill.id }), bills[index] == bill,
-            !bill.isPaused, !billSettlements.contains(where: { $0.id == bill.occurrenceID })
+        guard
+            let index = bills.firstIndex(where: { $0.id == bill.id }),
+            bills[index] == bill,
+            !bill.isPaused,
+            !billSettlements.contains(where: { $0.id == bill.occurrenceID })
         else {
             error = "This bill has already changed or is paused. Reopen it before recording a payment."
             return nil

@@ -37,7 +37,9 @@ enum ReceiptAmountRules {
                     #"^\s*(DATE|TIME|TEL|PHONE|CARD|VISA|MASTERCARD|AMEX|AUTH|INVOICE|ORDER|LOYALTY)\b"#,
                     in: line),
                 !matches(#"\b(REFUND|DISCOUNT|COUPON|SAVINGS)\b"#, in: line)
-            else { continue }
+            else {
+                continue
+            }
             let kind = kind(in: line)
             for (tokenIndex, match) in expression.matches(
                 in: line, range: NSRange(line.startIndex..., in: line)
@@ -53,9 +55,14 @@ enum ReceiptAmountRules {
                     )
                     .trimmingCharacters(in: .whitespaces)
                 let suffix = line[range.upperBound...].trimmingCharacters(in: .whitespaces)
-                guard markedCurrency || explicitDecimal,
-                    !prefix.hasSuffix("-"), !prefix.hasSuffix("("), !suffix.hasPrefix("-")
-                else { continue }
+                guard
+                    markedCurrency || explicitDecimal,
+                    !prefix.hasSuffix("-"),
+                    !prefix.hasSuffix("("),
+                    !suffix.hasPrefix("-")
+                else {
+                    continue
+                }
                 let normalized: String
                 if token.contains(".") {
                     normalized = token.replacingOccurrences(of: ",", with: "")
