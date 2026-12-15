@@ -1,5 +1,7 @@
 # Expense Chaser
 
+![Expense Chaser artwork with a copper penny, ledger, and wooded landscape](docs/readme-header.jpg)
+
 A lightweight iPhone expense tracker for everyday spending. Log purchases, see your monthly total, and add budgets or recurring bill tracking when you need them.
 
 I first built this idea in [Flutter](https://github.com/GetRighhttt/ExpenseTrackerFlutter). This rebuild uses SwiftUI and a new copper-and-forest design, with native charts, maps, and calendar integration.
