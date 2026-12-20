@@ -1,3 +1,12 @@
+# 1.0.0 (3) — reimbursement release candidate
+
+- Focus the app on outstanding reimbursements and money owed, grouped by payer with repayment history.
+- Add partial repayments, requested/expected dates, notes and existing-purchase conversion.
+- Add optional local receipt photo/image/PDF attachments with preview and sharing.
+- Add opt-in local follow-up notifications for unpaid claims.
+- Preserve existing spending tools and local records.
+- Prepare revised support, privacy and App Store copy for the universal iPhone and iPad build. See the [build 3 release guide](docs/releases/reimbursements/README.md) for verification and submission status.
+
 # Changelog
 
 ## 1.0.0 — release preparation, December 12, 2026

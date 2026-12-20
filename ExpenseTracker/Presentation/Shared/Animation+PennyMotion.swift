@@ -61,6 +61,7 @@ struct SavedPennyView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var expanded = false
     let isEditing: Bool
+    var message: String? = nil
     var body: some View {
         VStack(spacing: 12) {
             ZStack {
@@ -77,13 +78,14 @@ struct SavedPennyView: View {
                     .frame(width: 64, height: 64).background(LedgerTheme.forest, in: Circle())
                     .scaleEffect(expanded || reduceMotion ? 1 : 0.65)
             }.frame(height: 90)
-            Text(isEditing ? "Updated" : "Saved").font(.title3.weight(.semibold)).fontDesign(.serif)
+            Text(message ?? (isEditing ? "Updated" : "Saved")).font(.title3.weight(.semibold)).fontDesign(
+                .serif)
         }
         .padding(25).frame(width: 190).background(
             .regularMaterial, in: RoundedRectangle(cornerRadius: 30)
         )
         .shadow(color: .black.opacity(0.12), radius: 25, y: 10)
         .task { withAnimation(reduceMotion ? nil : .pennySettle) { expanded = true } }
-        .accessibilityElement(children: .ignore).accessibilityLabel("Expense saved")
+        .accessibilityElement(children: .ignore).accessibilityLabel(message ?? "Expense saved")
     }
 }

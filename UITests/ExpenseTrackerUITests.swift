@@ -16,6 +16,7 @@ final class ExpenseTrackerUITests: XCTestCase {
         let app = XCUIApplication()
         app.launch()
         if app.buttons["Skip"].waitForExistence(timeout: 8) { app.buttons["Skip"].tap() }
+        openLegacy(in: app, destination: "Purchases")
         XCTAssertTrue(app.buttons["Add expense"].waitForExistence(timeout: 12))
         capture("release-launch")
         let title = "Review coffee " + String(UUID().uuidString.prefix(8))
@@ -38,20 +39,21 @@ final class ExpenseTrackerUITests: XCTestCase {
         capture("release-saved-expense")
         app.terminate()
         app.launch()
+        openLegacy(in: app, destination: "Purchases")
         revealReviewExpense(in: app, title: title)
         XCTAssertTrue(sample.exists)
         capture("release-persisted-expense")
-        app.tabBars.buttons["Calendar"].tap()
+        openLegacy(in: app, destination: "Spending calendar")
         capture("release-calendar")
-        app.tabBars.buttons["Insights"].tap()
+        openLegacy(in: app, destination: "Spending insights")
         capture("release-insights")
-        app.tabBars.buttons["Places"].tap()
+        openLegacy(in: app, destination: "Merchant places")
         capture("release-places")
-        app.buttons["Settings"].tap()
+        openReleaseSettings(in: app)
         XCTAssertTrue(app.switches["appleCalendarToggle"].waitForExistence(timeout: 5))
         capture("release-settings")
         app.buttons["Done"].tap()
-        app.tabBars.buttons["Activity"].tap()
+        openLegacy(in: app, destination: "Purchases")
         XCTAssertTrue(app.staticTexts[title].firstMatch.waitForExistence(timeout: 5))
     }
 
@@ -102,7 +104,7 @@ final class ExpenseTrackerUITests: XCTestCase {
         assertReleaseCalendarToggle(app.switches["appleCalendarToggle"], equals: "1")
         capture("release-calendar-granted")
         app.buttons["Done"].tap()
-        app.tabBars.buttons["Activity"].tap()
+        openLegacy(in: app, destination: "Purchases")
         let title = "Review calendar probe " + String(UUID().uuidString.prefix(8))
         app.buttons["Add expense"].tap()
         app.textFields["expenseAmount"].tap()
@@ -128,6 +130,7 @@ final class ExpenseTrackerUITests: XCTestCase {
         capture("release-calendar-local-save")
         app.terminate()
         app.launch()
+        openLegacy(in: app, destination: "Purchases")
         revealReviewExpense(in: app, title: title)
         XCTAssertTrue(app.staticTexts[title].firstMatch.exists)
         capture("release-calendar-local-persisted")
@@ -145,7 +148,7 @@ final class ExpenseTrackerUITests: XCTestCase {
         let app = XCUIApplication()
         app.launch()
         if app.buttons["Skip"].waitForExistence(timeout: 5) { app.buttons["Skip"].tap() }
-        app.tabBars.buttons["Activity"].tap()
+        openLegacy(in: app, destination: "Purchases")
         app.swipeDown()
         let service = XCUIDevice.shared.voiceOverService
         addTeardownBlock {
@@ -216,7 +219,14 @@ final class ExpenseTrackerUITests: XCTestCase {
     /// Opens app settings from any normal tab without using Debug-only launch arguments.
     @MainActor
     private func openReleaseSettings(in app: XCUIApplication) {
-        if !app.switches["appleCalendarToggle"].exists { app.buttons["Settings"].tap() }
+        if !app.switches["appleCalendarToggle"].exists {
+            while app.navigationBars.buttons.element(boundBy: 0).exists && !app.buttons["Settings"].isHittable
+            {
+                app.navigationBars.buttons.element(boundBy: 0).tap()
+                if app.navigationBars["Settings"].exists { break }
+            }
+            if !app.navigationBars["Settings"].exists { app.buttons["Settings"].tap() }
+        }
         XCTAssertTrue(app.switches["appleCalendarToggle"].waitForExistence(timeout: 5))
     }
 
@@ -286,6 +296,7 @@ final class ExpenseTrackerUITests: XCTestCase {
         capture("02-introduction-calendar")
         app.buttons["Take a look"].tap()
         app.buttons["Start tracking"].tap()
+        openLegacy(in: app, destination: "Purchases")
         XCTAssertTrue(app.buttons["Add expense"].waitForExistence(timeout: 5))
         XCTAssertFalse(app.buttons["Previous month"].exists)
         XCTAssertFalse(app.buttons["Next month"].exists)
@@ -306,6 +317,7 @@ final class ExpenseTrackerUITests: XCTestCase {
         app.terminate()
         app.launchArguments = ["--ui-testing"]
         app.launch()
+        openLegacy(in: app, destination: "Purchases")
         XCTAssertTrue(app.staticTexts["Verification coffee"].waitForExistence(timeout: 8))
         app.staticTexts["Verification coffee"].tap()
         XCTAssertTrue(amount.waitForExistence(timeout: 5))
@@ -315,17 +327,17 @@ final class ExpenseTrackerUITests: XCTestCase {
         app.swipeUp()
         app.buttons["Save expense"].tap()
         XCTAssertTrue(app.staticTexts["$5.99"].firstMatch.waitForExistence(timeout: 8))
-        app.tabBars.buttons["Calendar"].tap()
+        openLegacy(in: app, destination: "Spending calendar")
         capture("06-calendar")
         app.buttons["Open CalendarKit day agenda"].tap()
         XCTAssertTrue(app.navigationBars["Day agenda"].waitForExistence(timeout: 5))
         capture("07-calendarkit-agenda")
         app.buttons["Done"].tap()
-        app.tabBars.buttons["Insights"].tap()
+        openLegacy(in: app, destination: "Spending insights")
         capture("08-insights")
-        app.tabBars.buttons["Places"].tap()
+        openLegacy(in: app, destination: "Merchant places")
         capture("09-places-empty")
-        app.buttons["Settings"].tap()
+        openReleaseSettings(in: app)
         let calendarToggle = app.switches["appleCalendarToggle"]
         XCTAssertTrue(calendarToggle.waitForExistence(timeout: 5))
         XCTAssertEqual(calendarToggle.value as? String, "0")
@@ -341,6 +353,7 @@ final class ExpenseTrackerUITests: XCTestCase {
         app.launch()
         XCTAssertTrue(app.buttons["Skip"].waitForExistence(timeout: 10))
         app.buttons["Skip"].tap()
+        openLegacy(in: app, destination: "Purchases")
         app.buttons["Add expense"].tap()
         app.textFields["expenseAmount"].tap()
         app.textFields["expenseAmount"].typeText("19.50")
@@ -360,7 +373,7 @@ final class ExpenseTrackerUITests: XCTestCase {
         XCTAssertTrue(app.buttons["Save expense"].waitForExistence(timeout: 5))
         app.buttons["Save expense"].tap()
         XCTAssertTrue(app.staticTexts["Map verification"].waitForExistence(timeout: 8))
-        app.tabBars.buttons["Places"].tap()
+        openLegacy(in: app, destination: "Merchant places")
         XCTAssertTrue(app.staticTexts["1 purchase · 1 place"].waitForExistence(timeout: 5))
         capture("12-merchant-map")
         app.buttons["Show list"].tap()
@@ -380,7 +393,7 @@ final class ExpenseTrackerUITests: XCTestCase {
         XCTAssertTrue(app.buttons["Skip"].waitForExistence(timeout: 10))
         capture("14-large-text-introduction")
         app.buttons["Skip"].tap()
-        app.tabBars.buttons["Calendar"].tap()
+        openLegacy(in: app, destination: "Spending calendar")
         XCTAssertTrue(app.datePickers.firstMatch.waitForExistence(timeout: 5))
         capture("15-large-text-calendar")
     }
@@ -393,7 +406,7 @@ final class ExpenseTrackerUITests: XCTestCase {
         app.launch()
         XCTAssertTrue(app.buttons["Skip"].waitForExistence(timeout: 10))
         app.buttons["Skip"].tap()
-        app.tabBars.buttons["Calendar"].tap()
+        openLegacy(in: app, destination: "Spending calendar")
         app.buttons["openBills"].tap()
         XCTAssertTrue(app.buttons["Add recurring bill"].waitForExistence(timeout: 5))
         app.buttons["Add recurring bill"].tap()
@@ -415,7 +428,7 @@ final class ExpenseTrackerUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Recent occurrences"].waitForExistence(timeout: 8))
         capture("17-bill-paid")
         app.navigationBars["Recurring bills"].buttons["Done"].tap()
-        app.tabBars.buttons["Activity"].tap()
+        openLegacy(in: app, destination: "Purchases")
         XCTAssertTrue(app.staticTexts["Internet verification"].firstMatch.waitForExistence(timeout: 5))
         app.buttons["openBudgets"].tap()
         XCTAssertTrue(app.buttons["editBudgetLimits"].waitForExistence(timeout: 5))
@@ -432,7 +445,7 @@ final class ExpenseTrackerUITests: XCTestCase {
                 .firstMatch.waitForExistence(timeout: 5))
         capture("18-category-budgets")
         app.navigationBars["Budgets"].buttons["Done"].tap()
-        app.tabBars.buttons["Insights"].tap()
+        openLegacy(in: app, destination: "Spending insights")
         app.swipeUp()
         app.swipeUp()
         XCTAssertTrue(app.buttons["insightsCategory-home"].waitForExistence(timeout: 5))
@@ -442,6 +455,7 @@ final class ExpenseTrackerUITests: XCTestCase {
         app.terminate()
         app.launchArguments = ["--ui-testing"]
         app.launch()
+        openLegacy(in: app, destination: "Purchases")
         XCTAssertTrue(app.staticTexts["Internet verification"].firstMatch.waitForExistence(timeout: 8))
     }
 
@@ -466,6 +480,7 @@ final class ExpenseTrackerUITests: XCTestCase {
         app.launchEnvironment["EXPENSE_GALLERY_LEDGER"] = try XCTUnwrap(
             String(data: JSONSerialization.data(withJSONObject: data), encoding: .utf8))
         app.launch()
+        openLegacy(in: app, destination: "Purchases")
         XCTAssertTrue(app.buttons["Add expense"].waitForExistence(timeout: 12))
         // Walk to the final available month, then capture each month back to January.
         for _ in 0..<12 {
@@ -493,6 +508,7 @@ final class ExpenseTrackerUITests: XCTestCase {
         let app = XCUIApplication()
         app.launch()
         if app.buttons["Skip"].waitForExistence(timeout: 3) { app.buttons["Skip"].tap() }
+        openLegacy(in: app, destination: "Purchases")
         XCTAssertTrue(app.buttons["Add expense"].waitForExistence(timeout: 12))
         app.buttons["Add expense"].tap()
         app.buttons["scanReceipt"].tap()
@@ -520,10 +536,11 @@ final class ExpenseTrackerUITests: XCTestCase {
         app.launchArguments = ["--ui-testing", "--reset-ui-testing", "--readme-gallery"]
         app.launchEnvironment["EXPENSE_GALLERY_LEDGER"] = try galleryLedger()
         app.launch()
+        openLegacy(in: app, destination: "Purchases")
         XCTAssertTrue(app.staticTexts["Morning coffee"].firstMatch.waitForExistence(timeout: 12))
         capture("readme-activity")
 
-        app.tabBars.buttons["Calendar"].tap()
+        openLegacy(in: app, destination: "Spending calendar")
         XCTAssertTrue(app.buttons["openBills"].waitForExistence(timeout: 5))
         capture("readme-calendar")
         app.buttons["openBills"].tap()
@@ -531,20 +548,20 @@ final class ExpenseTrackerUITests: XCTestCase {
         capture("readme-bills")
         app.navigationBars["Recurring bills"].buttons["Done"].tap()
 
-        app.tabBars.buttons["Insights"].tap()
+        openLegacy(in: app, destination: "Spending insights")
         XCTAssertTrue(
             app.otherElements["insightsComparison"].waitForExistence(timeout: 3)
                 || app.staticTexts["No previous spending"].exists
                 || app.staticTexts["Compared with last month"].exists)
         capture("readme-insights")
 
-        app.tabBars.buttons["Activity"].tap()
+        openLegacy(in: app, destination: "Purchases")
         app.buttons["openBudgets"].tap()
         XCTAssertTrue(app.buttons["editBudgetLimits"].waitForExistence(timeout: 5))
         capture("readme-budgets")
         app.navigationBars["Budgets"].buttons["Done"].tap()
 
-        app.tabBars.buttons["Places"].tap()
+        openLegacy(in: app, destination: "Merchant places")
         XCTAssertTrue(app.buttons["Fit all purchases"].waitForExistence(timeout: 8))
         try await Task.sleep(for: .seconds(2))
         capture("readme-places")
@@ -559,12 +576,341 @@ final class ExpenseTrackerUITests: XCTestCase {
         capture("readme-add-expense")
         app.navigationBars["New expense"].buttons["Cancel"].tap()
 
-        app.buttons["Settings"].tap()
+        openReleaseSettings(in: app)
         XCTAssertTrue(app.switches["appleCalendarToggle"].waitForExistence(timeout: 5))
         capture("readme-settings")
         app.buttons["Replay introduction"].tap()
         XCTAssertTrue(app.buttons["Take a look"].waitForExistence(timeout: 5))
         capture("readme-introduction")
+    }
+
+    /// Reaches preserved spending tools through their current Settings entry point.
+    @MainActor
+    private func openLegacy(in app: XCUIApplication, destination: String) {
+        if app.navigationBars["Settings"].exists == false
+            && app.navigationBars["Spending tools"].exists == false
+        {
+            if app.tabBars.buttons["Outstanding"].isHittable {
+                app.buttons["Settings"].tap()
+            } else {
+                for _ in 0..<5 {
+                    if app.navigationBars["Spending tools"].exists || app.navigationBars["Settings"].exists {
+                        break
+                    }
+                    app.navigationBars.buttons.element(boundBy: 0).tap()
+                }
+            }
+        }
+        if app.navigationBars["Settings"].exists { app.buttons["Spending tools"].tap() }
+        XCTAssertTrue(app.buttons[destination].waitForExistence(timeout: 5))
+        app.buttons[destination].tap()
+    }
+
+    @MainActor
+    func testReimbursementCreatePartialRepaymentRelaunchAndComplete() throws {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments = ["--ui-testing", "--reset-ui-testing"]
+        app.launch()
+        XCTAssertTrue(app.buttons["Skip"].waitForExistence(timeout: 15))
+        app.buttons["Skip"].tap()
+        createClaim(in: app, title: "Work travel QA", payer: "Acme QA", amount: "120")
+        app.staticTexts["Work travel QA"].firstMatch.tap()
+        app.buttons["markClaimRequested"].tap()
+        enterRepayment(in: app, amount: "45")
+        assertRemaining("$75.00", in: app)
+        capture("claim-partial-repayment")
+        app.terminate()
+        app.launchArguments = ["--ui-testing"]
+        app.launch()
+        XCTAssertTrue(app.staticTexts["Work travel QA"].firstMatch.waitForExistence(timeout: 10))
+        app.tabBars.buttons["People"].tap()
+        XCTAssertTrue(app.staticTexts["Acme QA"].firstMatch.waitForExistence(timeout: 5))
+        capture("claim-people-persisted")
+        app.tabBars.buttons["Outstanding"].tap()
+        app.staticTexts["Work travel QA"].firstMatch.tap()
+        enterRepayment(in: app, amount: "75")
+        XCTAssertFalse(app.textFields["repaymentAmount"].exists)
+        capture("claim-paid-detail")
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        app.tabBars.buttons["History"].tap()
+        XCTAssertTrue(app.staticTexts["Work travel QA"].firstMatch.waitForExistence(timeout: 5))
+        capture("claim-paid-history")
+    }
+
+    @MainActor
+    func testLargeTextReimbursementEntry() throws {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments = [
+            "--ui-testing", "--reset-ui-testing", "-UIPreferredContentSizeCategoryName",
+            "UICTContentSizeCategoryAccessibilityXXXL",
+        ]
+        app.launch()
+        XCTAssertTrue(app.buttons["Skip"].waitForExistence(timeout: 15))
+        app.buttons["Skip"].tap()
+        XCTAssertTrue(app.staticTexts["ledgerDate"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["addClaim"].isHittable)
+        capture("home-ledger-large")
+        createClaim(in: app, title: "Large text QA", payer: "Alex QA", amount: "25")
+        XCTAssertTrue(app.staticTexts["Large text QA"].firstMatch.waitForExistence(timeout: 5))
+        capture("claim-large-text-outstanding")
+    }
+
+    @MainActor
+    private func createClaim(in app: XCUIApplication, title: String, payer: String, amount: String) {
+        XCTAssertTrue(app.buttons["addClaim"].waitForExistence(timeout: 10))
+        app.buttons["addClaim"].tap()
+        for (identifier, value) in [("claimTitle", title), ("claimPayer", payer), ("claimAmount", amount)] {
+            let field = app.textFields[identifier]
+            XCTAssertTrue(field.waitForExistence(timeout: 5))
+            if !field.isHittable { app.swipeUp() }
+            field.tap()
+            field.typeText(value)
+        }
+        if app.buttons["Done"].exists { app.buttons["Done"].tap() }
+        for _ in 0..<5 {
+            if app.buttons["saveClaim"].isHittable { break }
+            app.swipeUp()
+        }
+        app.buttons["saveClaim"].tap()
+        XCTAssertTrue(app.staticTexts[title].firstMatch.waitForExistence(timeout: 8))
+    }
+
+    @MainActor
+    private func enterRepayment(in app: XCUIApplication, amount: String) {
+        let field = app.textFields["repaymentAmount"]
+        for _ in 0..<5 {
+            if field.isHittable { break }
+            app.swipeUp()
+        }
+        XCTAssertTrue(field.exists)
+        field.tap()
+        field.typeText(amount)
+        if app.buttons["Done"].exists { app.buttons["Done"].tap() }
+        if !app.buttons["recordRepayment"].isHittable { app.swipeUp() }
+        app.buttons["recordRepayment"].tap()
+    }
+
+    @MainActor
+    func testReimbursementCorrectionDeletionAndSearch() throws {
+        continueAfterFailure = false
+        let app = isolatedClaimsApp()
+        createClaim(in: app, title: "Correction QA", payer: "Alex QA", amount: "100")
+        app.staticTexts["Correction QA"].firstMatch.tap()
+        enterRepayment(in: app, amount: "40")
+        enterRepayment(in: app, amount: "60")
+        let removeButtons = app.buttons.matching(identifier: "Remove")
+        let remove = removeButtons.element(boundBy: max(0, removeButtons.count - 1))
+        reveal(remove, in: app)
+        remove.tap()
+        app.sheets.buttons["Remove repayment"].firstMatch.tap()
+        assertRemaining("$60.00", in: app)
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        app.tabBars.buttons["Outstanding"].tap()
+        XCTAssertTrue(app.staticTexts["Correction QA"].firstMatch.waitForExistence(timeout: 5))
+        app.swipeDown()
+        let search = app.searchFields.firstMatch
+        XCTAssertTrue(search.waitForExistence(timeout: 5))
+        search.tap()
+        search.typeText("nonexistentclaimxyz")
+        XCTAssertTrue(app.staticTexts["No matching claims"].waitForExistence(timeout: 5))
+        search.tap()
+        search.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 19))
+        if app.buttons["Cancel"].exists { app.buttons["Cancel"].tap() }
+        app.staticTexts["Correction QA"].firstMatch.tap()
+        reveal(app.buttons["Delete claim"], in: app)
+        app.buttons["Delete claim"].tap()
+        XCTAssertTrue(app.sheets.buttons["Delete claim"].firstMatch.waitForExistence(timeout: 5))
+        app.sheets.buttons["Delete claim"].firstMatch.tap()
+        XCTAssertTrue(app.staticTexts["Nothing outstanding"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.staticTexts["Correction QA"].exists)
+        capture("claim-correction-search-deletion")
+    }
+
+    @MainActor
+    func testExistingExpenseBecomesClaimWithoutDeletingPurchase() throws {
+        continueAfterFailure = false
+        let app = isolatedClaimsApp()
+        let purchases = app.buttons["homeTool-purchases"]
+        purchases.tap()
+        app.buttons["Add expense"].tap()
+        app.textFields["expenseAmount"].tap()
+        app.textFields["expenseAmount"].typeText("80")
+        app.textFields["expenseTitle"].tap()
+        app.textFields["expenseTitle"].typeText("Shared purchase QA\n")
+        reveal(app.buttons["Save expense"], in: app)
+        app.buttons["Save expense"].tap()
+        XCTAssertTrue(app.staticTexts["Shared purchase QA"].firstMatch.waitForExistence(timeout: 5))
+        app.buttons["Done"].tap()
+        app.buttons["addClaim"].tap()
+        reveal(app.buttons["Use an existing expense"], in: app)
+        app.buttons["Use an existing expense"].tap()
+        XCTAssertTrue(app.buttons["Shared purchase QA"].waitForExistence(timeout: 5))
+        app.buttons["Shared purchase QA"].tap()
+        for _ in 0..<3 { app.swipeDown() }
+        let payer = app.textFields["claimPayer"]
+        payer.tap()
+        payer.typeText("Alex QA")
+        let amount = app.textFields["claimAmount"]
+        amount.tap()
+        amount.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 5) + "40")
+        if app.buttons["Done"].exists { app.buttons["Done"].tap() }
+        app.buttons["saveClaim"].tap()
+        XCTAssertTrue(app.staticTexts["Shared purchase QA"].firstMatch.waitForExistence(timeout: 5))
+        app.staticTexts["Shared purchase QA"].firstMatch.tap()
+        assertRemaining("$40.00", in: app)
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        purchases.tap()
+        XCTAssertTrue(app.staticTexts["Shared purchase QA"].firstMatch.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["$80.00"].firstMatch.exists)
+        capture("claim-conversion-original-purchase-retained")
+    }
+
+    @MainActor
+    func testClaimScannerManualAmountRemainsUnsaved() throws {
+        continueAfterFailure = false
+        let app = isolatedClaimsApp()
+        app.buttons["addClaim"].tap()
+        app.buttons["Scan receipt amount"].tap()
+        let amount = app.textFields["scannedExpenseAmount"]
+        XCTAssertTrue(amount.waitForExistence(timeout: 5))
+        amount.tap()
+        amount.typeText("11.87")
+        app.buttons["Done"].tap()
+        app.buttons["useScannedExpenseAmount"].tap()
+        XCTAssertEqual(app.textFields["claimAmount"].value as? String, "11.87")
+        app.navigationBars["New claim"].buttons["Cancel"].tap()
+        XCTAssertTrue(app.staticTexts["Nothing outstanding"].waitForExistence(timeout: 5))
+        capture("claim-scanner-unsaved")
+    }
+
+    /// LabeledContent exposes the caption and amount as one accessibility label.
+    @MainActor
+    private func assertRemaining(_ amount: String, in app: XCUIApplication) {
+        let remaining = app.descendants(matching: .any).matching(
+            NSPredicate(format: "label CONTAINS %@ AND label CONTAINS %@", "Remaining", amount)
+        ).firstMatch
+        XCTAssertTrue(remaining.waitForExistence(timeout: 5))
+    }
+
+    @MainActor
+    private func isolatedClaimsApp() -> XCUIApplication {
+        let app = XCUIApplication()
+        app.launchArguments = ["--ui-testing", "--reset-ui-testing"]
+        app.launch()
+        XCTAssertTrue(app.buttons["Skip"].waitForExistence(timeout: 15))
+        app.buttons["Skip"].tap()
+        XCTAssertTrue(app.buttons["addClaim"].waitForExistence(timeout: 10))
+        return app
+    }
+
+    @MainActor
+    private func reveal(_ element: XCUIElement, in app: XCUIApplication) {
+        for _ in 0..<8 {
+            if element.isHittable { return }
+            app.swipeUp()
+        }
+        XCTAssertTrue(element.isHittable)
+    }
+
+    /// Exercises the universal iPad layout in both orientations without touching the normal ledger.
+    @MainActor
+    func testIPadPortraitLandscapeClaimWorkflow() throws {
+        continueAfterFailure = false
+        XCUIDevice.shared.orientation = .portrait
+        defer { XCUIDevice.shared.orientation = .portrait }
+        let app = XCUIApplication()
+        app.launchArguments = ["--ui-testing", "--reset-ui-testing"]
+        app.launch()
+        XCTAssertTrue(app.buttons["Skip"].waitForExistence(timeout: 15))
+        app.buttons["Skip"].tap()
+        createClaim(in: app, title: "Conference travel", payer: "Acme Studio", amount: "240")
+        capture("ipad-outstanding-portrait")
+        XCUIDevice.shared.orientation = .landscapeLeft
+        XCTAssertTrue(app.staticTexts["Conference travel"].firstMatch.waitForExistence(timeout: 5))
+        capture("ipad-outstanding-landscape")
+        app.staticTexts["Conference travel"].firstMatch.tap()
+        enterRepayment(in: app, amount: "90")
+        assertRemaining("$150.00", in: app)
+        capture("ipad-partial-repayment-landscape")
+        app.buttons["Edit"].tap()
+        let importButton = app.buttons["Attach image or PDF"]
+        reveal(importButton, in: app)
+        importButton.tap()
+        XCTAssertTrue(app.buttons["Cancel"].firstMatch.waitForExistence(timeout: 5))
+        capture("ipad-receipt-file-picker")
+        app.buttons["Cancel"].firstMatch.tap()
+        app.navigationBars["Edit claim"].buttons["Cancel"].tap()
+        app.terminate()
+        app.launchArguments = ["--ui-testing"]
+        app.launch()
+        XCTAssertTrue(app.staticTexts["Conference travel"].firstMatch.waitForExistence(timeout: 8))
+        capture("ipad-persisted-claim")
+    }
+
+    /// Records a continuous, sample-only walkthrough without a relaunch or a trip to the Home Screen.
+    @MainActor
+    func testLedgerWalkthrough() async throws {
+        continueAfterFailure = false
+        let app = isolatedClaimsApp()
+        func show(_ name: String) async throws {
+            try await Task.sleep(for: .milliseconds(1450))
+            capture(name)
+            try await Task.sleep(for: .milliseconds(1100))
+        }
+
+        try await show("01-your-ledger")
+        createClaim(in: app, title: "Conference travel", payer: "Acme Studio", amount: "240")
+        try await show("02-outstanding")
+        app.staticTexts["Conference travel"].firstMatch.tap()
+        app.buttons["markClaimRequested"].tap()
+        enterRepayment(in: app, amount: "90")
+        assertRemaining("$150.00", in: app)
+        try await show("03-partial-payment")
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        XCTAssertTrue(
+            app.staticTexts["You’ve received $90.00 from Acme Studio so far."].waitForExistence(timeout: 5))
+        try await show("04-remaining")
+        app.tabBars.buttons["People"].tap()
+        XCTAssertTrue(app.staticTexts["Acme Studio"].firstMatch.waitForExistence(timeout: 5))
+        try await show("05-people")
+        app.staticTexts["Conference travel"].firstMatch.tap()
+        enterRepayment(in: app, amount: "150")
+        assertRemaining("$0.00", in: app)
+        try await show("06-settled")
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        app.tabBars.buttons["History"].tap()
+        XCTAssertTrue(app.staticTexts["Conference travel"].firstMatch.waitForExistence(timeout: 5))
+        try await show("07-history")
+        app.tabBars.buttons["Outstanding"].tap()
+        XCTAssertTrue(app.staticTexts["Nothing outstanding"].waitForExistence(timeout: 5))
+        try await show("08-all-caught-up")
+    }
+
+    @MainActor
+    func testHomeSpendingShortcuts() {
+        continueAfterFailure = false
+        let app = isolatedClaimsApp()
+        XCTAssertTrue(app.staticTexts["ledgerDate"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["ledgerDate"].label.contains("YOUR LEDGER"))
+        XCTAssertTrue(app.staticTexts["Covered lunch or a work trip? Add who owes you and how much."].exists)
+        capture("home-tools")
+        for (tool, title) in [
+            ("purchases", "Activity"), ("budgets", "Budgets"), ("bills", "Recurring bills"),
+            ("calendar", "Calendar"), ("insights", "Insights"), ("places", "Places"),
+        ] {
+            let shortcut = app.buttons["homeTool-" + tool]
+            XCTAssertTrue(shortcut.waitForExistence(timeout: 5))
+            reveal(shortcut, in: app)
+            shortcut.tap()
+            XCTAssertTrue(app.navigationBars[title].waitForExistence(timeout: 5))
+            app.navigationBars[title].buttons["Done"].tap()
+        }
+        createClaim(in: app, title: "Conference travel", payer: "Acme Studio", amount: "240")
+        XCTAssertTrue(
+            app.staticTexts["You’re ready to ask Acme Studio to pay you back."].waitForExistence(timeout: 5))
+        capture("home-tools-with-claim")
     }
 
     private func galleryLedger() throws -> String {

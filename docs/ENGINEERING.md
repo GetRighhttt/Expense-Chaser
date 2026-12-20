@@ -74,3 +74,15 @@ The scanners launch work through `Task.scoped(to:operation:onSuccess:onFailure:)
 The test package bundles a nonpersonal OCR fixture; real Vision recognizes Total USD 11.87, alongside parser, permission, deadline, cancellation, retry and selection checks. Stefan confirmed the same amount through live camera capture on the physical iPhone. Release evidence is in [the version 1.0.0 guide](releases/1.0.0/README.md).
 
 `ExpenseHeaderScene` maps the selected month’s anchor date to twelve Gregorian seasonal assets in the device time zone. It changes presentation, not ledger period boundaries or calculations. Spending totals precede the compact complete scene. Month controls use explicit plain button styling to avoid SwiftUI List-row action aggregation. All twelve selected-month views were captured and visually reviewed.
+
+## Reimbursement update — pending release verification
+
+Claims and nested repayments use a versioned metadata archive committed in the existing Core Data transaction. This retains the original schema rather than introducing a schema migration; existing purchases, budgets and bill settlements stay intact. Loading must validate archive contents before publishing state. Monetary values remain integer cents, with repayment validation preventing overpayment.
+
+Receipt attachments are separate protected local files. Claim persistence commits before obsolete attachment files are cleaned up, so a failed claim save does not remove the previously committed attachment. Scanner images remain transient unless the user separately adds an attachment. Attachment size is limited to less than 15 MB, with image/PDF preview and system sharing.
+
+Optional local notification reconciliation schedules one future follow-up for each eligible unpaid claim, up to the nearest 60 upcoming dates. Fully repaid or deleted claims lose their pending notifications. Permission denial must leave manual claim tracking usable. Notifications do not contact payers.
+
+Physical workflow, migration/relaunch, attachment cleanup and notification delivery verification remain subject to the release candidate checks recorded by the release owner.
+
+The reimbursement candidate now targets both iPhone and iPad. Apple silicon Mac distribution uses the compatible iPad app, with no dedicated macOS or Intel target. Universal archive, iPad layout and Mac input/picker/permission verification must be recorded against the final build.

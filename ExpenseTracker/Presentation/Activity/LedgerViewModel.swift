@@ -13,6 +13,7 @@ final class LedgerViewModel {
     enum Phase { case loading, ready, failed }
     private(set) var phase: Phase = .loading
     private(set) var expenses: [Expense] = []
+    private(set) var claims: [ReimbursementClaim] = []
     private(set) var budgets: [String: Int] = [:]
     private(set) var categoryBudgetLimits: [String: [ExpenseCategory: Int]] = [:]
     private(set) var bills: [RecurringBill] = []
@@ -103,6 +104,7 @@ final class LedgerViewModel {
             guard !Task.isCancelled else { return }
             dateTimeZone = snapshot.timeZone
             expenses = snapshot.expenses
+            claims = snapshot.claims
             budgets = snapshot.budgets
             categoryBudgetLimits = snapshot.categoryBudgetLimits
             bills = snapshot.bills
@@ -262,6 +264,68 @@ final class LedgerViewModel {
         return index
     }
 
+    /// Saves a claim without changing the purchase it may reference.
+    func saveClaim(_ claim: ReimbursementClaim) async -> Bool {
+        guard ReimbursementRules.isValid(claim),
+            Calendar.current.startOfDay(for: claim.date) <= referenceDate,
+            claim.repayments.allSatisfy({
+                Calendar.current.startOfDay(for: $0.date) >= Calendar.current.startOfDay(for: claim.date)
+            })
+        else {
+            error = "Check the name, person, amount and repayment history."
+            return false
+        }
+        var next = claims
+        if let index = next.firstIndex(where: { $0.id == claim.id }) {
+            guard next[index].repayments == claim.repayments else {
+                error = "The repayments changed. Reopen this claim before editing."
+                return false
+            }
+            next[index] = claim
+        } else {
+            next.append(claim)
+        }
+        return await persist(expenses: expenses, budgets: budgets, claims: next)
+    }
+
+    /// Deletes a claim and its repayment history together; linked purchases remain intact.
+    func deleteClaim(_ claim: ReimbursementClaim) async -> Bool {
+        guard claims.contains(claim) else { return false }
+        guard await persist(expenses: expenses, budgets: budgets, claims: claims.filter { $0.id != claim.id })
+        else { return false }
+        #if os(iOS)
+            if let filename = claim.receiptFilename { ClaimReceiptStore.remove(filename) }
+        #endif
+        return true
+    }
+
+    /// Applies a positive repayment against the latest outstanding balance.
+    func recordRepayment(claimID: UUID, cents: Int, date: Date) async -> Bool {
+        guard let index = claims.firstIndex(where: { $0.id == claimID }) else { return false }
+        guard cents > 0, cents <= claims[index].remainingCents,
+            date.timeIntervalSinceReferenceDate.isFinite,
+            Calendar.current.startOfDay(for: date) <= referenceDate,
+            Calendar.current.startOfDay(for: date) >= Calendar.current.startOfDay(for: claims[index].date)
+        else {
+            error = "Enter a repayment up to the remaining balance, dated no later than today."
+            return false
+        }
+        var next = claims
+        next[index].repayments.append(
+            ClaimRepayment(cents: cents, date: Calendar.current.startOfDay(for: date)))
+        return await persist(expenses: expenses, budgets: budgets, claims: next)
+    }
+
+    /// Corrects a recorded repayment and restores its amount to the outstanding balance.
+    func removeRepayment(claimID: UUID, repaymentID: UUID) async -> Bool {
+        guard let index = claims.firstIndex(where: { $0.id == claimID }),
+            claims[index].repayments.contains(where: { $0.id == repaymentID })
+        else { return false }
+        var next = claims
+        next[index].repayments.removeAll { $0.id == repaymentID }
+        return await persist(expenses: expenses, budgets: budgets, claims: next)
+    }
+
     func shiftMonth(_ offset: Int) {
         let start = Calendar.current.dateInterval(of: .month, for: month)?.start ?? month
         if let date = Calendar.current.date(byAdding: .month, value: offset, to: start) { month = date }
@@ -269,7 +333,8 @@ final class LedgerViewModel {
     private func persist(
         expenses next: [Expense], budgets nextBudgets: [String: Int],
         categoryBudgetLimits nextCategoryLimits: [String: [ExpenseCategory: Int]]? = nil,
-        bills nextBills: [RecurringBill]? = nil, billSettlements nextSettlements: [BillSettlement]? = nil
+        bills nextBills: [RecurringBill]? = nil, billSettlements nextSettlements: [BillSettlement]? = nil,
+        claims nextClaims: [ReimbursementClaim]? = nil
     ) async -> Bool {
         guard phase == .ready, !isSaving else { return false }
         isSaving = true
@@ -284,11 +349,12 @@ final class LedgerViewModel {
             expenses: next, budgets: nextBudgets,
             categoryBudgetLimits: nextCategoryLimits ?? categoryBudgetLimits,
             bills: nextBills ?? bills, billSettlements: nextSettlements ?? billSettlements,
-            timeZone: dateTimeZone
+            claims: nextClaims ?? claims, timeZone: dateTimeZone
         )
         do {
             try await store.save(snapshot)
             expenses = snapshot.expenses
+            claims = snapshot.claims
             budgets = snapshot.budgets
             categoryBudgetLimits = snapshot.categoryBudgetLimits
             bills = snapshot.bills
@@ -327,6 +393,18 @@ final class LedgerViewModel {
             var value = deleted
             value.date = rebase(deleted.date)
             lastDeleted = value
+        }
+        claims = claims.map { claim in
+            var value = claim
+            value.date = rebase(value.date)
+            value.dueDate = value.dueDate.map(rebase)
+            value.requestedDate = value.requestedDate.map(rebase)
+            value.repayments = value.repayments.map { repayment in
+                var result = repayment
+                result.date = rebase(result.date)
+                return result
+            }
+            return value
         }
         month = rebase(month)
         dateTimeZone = current
