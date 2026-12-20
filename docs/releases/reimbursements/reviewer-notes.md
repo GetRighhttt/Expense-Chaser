@@ -15,5 +15,6 @@ Optional local follow-up notifications require permission and a future follow-up
 
 Open Spending tools on the Outstanding tab for purchases, budgets, bills, calendar, insights and places. Merchant maps require internet. Optional Apple Calendar export is for expenses and does not schedule claim reminders.
 
+The attached walkthrough was recorded on a physical iPhone 17 Pro running iOS 27.3 with version 1.0.0 build 3. It shows launch, a $240 sample claim, a $90 partial repayment, and the final payment in History.
 
 Support: stefanbusiness95@gmail.com
