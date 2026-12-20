@@ -29,6 +29,7 @@ struct InsightsView: View {
         else {
             return nil
         }
+
         return item.day
     }
 

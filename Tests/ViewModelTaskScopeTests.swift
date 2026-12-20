@@ -32,9 +32,11 @@ struct ViewModelTaskScopeTests {
         )
         await failure.value
         await success.value
+
         #expect(failed)
         #expect(received == 42)
         scope.cancelAll()
+
         #expect(!success.isCancelled)
         #expect(!failure.isCancelled)
     }
@@ -55,6 +57,7 @@ struct ViewModelTaskScopeTests {
         let first = Task.scoped(to: scope) { try? await Task.sleep(for: .seconds(60)) }
         let second = Task.scoped(to: scope) { try? await Task.sleep(for: .seconds(60)) }
         scope.cancelAll()
+
         #expect(first.isCancelled)
         #expect(second.isCancelled)
         await first.value
@@ -62,6 +65,7 @@ struct ViewModelTaskScopeTests {
         var completed = false
         let next = Task.scoped(to: scope) { completed = true }
         await next.value
+
         #expect(completed)
         #expect(!next.isCancelled)
     }

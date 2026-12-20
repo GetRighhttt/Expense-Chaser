@@ -62,12 +62,14 @@ final class ReceiptScanViewModel {
         else {
             return false
         }
+
         notice = nil
         offersSettings = false
         guard camera.isAvailable else {
             notice = "A camera isn’t available here. You can enter the amount manually."
             return false
         }
+
         let requestID = generation
         requestingCamera = true
         defer { requestingCamera = false }
@@ -77,7 +79,9 @@ final class ReceiptScanViewModel {
         case .denied: allowed = false
         case .notDetermined: allowed = await camera.requestAccess()
         }
+
         guard !Task.isCancelled, generation == requestID else { return false }
+
         if !allowed {
             notice = "Camera access is off. Allow it in iPhone Settings, or enter the amount manually."
             offersSettings = true
@@ -91,10 +95,12 @@ final class ReceiptScanViewModel {
     @discardableResult
     func read(_ photo: ReceiptScanPhoto) -> Task<Void, Never> {
         cancel()
+
         let requestID = generation
         phase = .reading
         let reader = reader
         startDeadline(for: requestID)
+
         let task = Task.scoped(
             to: taskScope,
             operation: {
@@ -114,6 +120,7 @@ final class ReceiptScanViewModel {
     /// Copies a selected candidate into the editable USD field, preserving the user's final confirmation.
     func select(_ id: String) {
         guard let candidate = candidates.first(where: { $0.id == id }) else { return }
+
         selectedID = id
         amount = (Decimal(candidate.cents) / 100).formatted(
             .number.locale(locale).precision(.fractionLength(2)).grouping(.never))
@@ -129,6 +136,7 @@ final class ReceiptScanViewModel {
         candidates = []
         selectedID = nil
         amount = ""
+
         notice = nil
         offersSettings = false
     }
@@ -166,20 +174,23 @@ final class ReceiptScanViewModel {
         candidates = amounts.map { candidate(for: $0) }
         phase = .ready
         recognition = nil
-        if
-            amounts.count == 1,
-            let only = amounts.first,
-            only.kind == .price || only.kind == .total
-        {
-            select(only.id)
-        } else if amounts.isEmpty {
-            notice =
-                ReceiptAmountRules.containsUnsupportedCurrency(in: lines)
-                ? "This version records USD. A different currency was detected; enter a USD amount manually."
-                : "No clear amount was found. Try a sharper photo, or enter the amount manually."
-        } else {
-            notice = "Choose the final total. Subtotal, tax, tip, and payment amounts can differ."
+
+        if amounts.isEmpty {
+            notice = emptyScanNotice(for: lines)
+            return
         }
+        if amounts.count == 1, let only = amounts.first, only.kind == .price || only.kind == .total {
+            select(only.id)
+            return
+        }
+        notice = "Choose the final total. Subtotal, tax, tip, and payment amounts can differ."
+    }
+
+    private func emptyScanNotice(for lines: [String]) -> String {
+        if ReceiptAmountRules.containsUnsupportedCurrency(in: lines) {
+            return "This version records USD. A different currency was detected; enter a USD amount manually."
+        }
+        return "No clear amount was found. Try a sharper photo, or enter the amount manually."
     }
 
     private func candidate(for value: ReceiptAmount) -> Candidate {

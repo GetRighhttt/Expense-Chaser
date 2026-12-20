@@ -56,6 +56,7 @@ final class InsightsViewModel {
         else {
             return nil
         }
+
         let summary = comparisonSummary(for: value)
         return InsightsComparisonPresentation(
             headline: summary.headline, detail: summary.detail,
@@ -108,6 +109,7 @@ final class InsightsViewModel {
                 .noBaseline
             )
         }
+
         let percentage = abs(ratio).formatted(.percent.precision(.fractionLength(0...1)))
         if value.differenceCents > 0 {
             return ("\(ledger.money(value.differenceCents)) more", "\(percentage) higher spending", .higher)
@@ -129,12 +131,14 @@ final class InsightsViewModel {
 
     private func rangeLabel(_ period: DateInterval) -> String {
         let lastDay = calendar.date(byAdding: .day, value: -1, to: period.end) ?? period.start
+
         let formatter = DateIntervalFormatter()
         formatter.calendar = calendar
         formatter.timeZone = calendar.timeZone
         formatter.locale = .current
         formatter.dateStyle = .medium
         formatter.timeStyle = .none
+
         return formatter.string(from: period.start, to: lastDay)
     }
 }

@@ -25,6 +25,7 @@ final class AppleCalendarWriter: CalendarEventWriting {
     func add(_ draft: ExpenseCalendarDraft) throws {
         guard canWrite else { throw CalendarWriteError.accessDenied }
         guard let calendar = store.defaultCalendarForNewEvents else { throw CalendarWriteError.noCalendar }
+
         let event = EKEvent(eventStore: store)
         event.calendar = calendar
         event.title = draft.title

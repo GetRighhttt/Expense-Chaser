@@ -22,6 +22,7 @@ struct BundledDocumentView: View {
         else {
             return nil
         }
+
         return text.components(separatedBy: "\n\n").filter { !$0.isEmpty }
     }
 

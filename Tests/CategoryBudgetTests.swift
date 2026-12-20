@@ -19,6 +19,7 @@ struct CategoryBudgetTests {
         ]
         let food = CategoryBudgetRules.progress(for: .food, expenses: expenses, limit: 10_000)
         let transport = CategoryBudgetRules.progress(for: .transport, expenses: expenses, limit: 2000)
+
         #expect(food.spentCents == 3000)
         #expect(food.remainingCents == 7000)
         #expect(food.fractionUsed == 0.3)
@@ -30,6 +31,7 @@ struct CategoryBudgetTests {
     @Test func overBudgetPreservesExactExcessAndCapsTheProgressBar() {
         let expense = Expense(title: "Dinner", cents: 12_000, date: .now, category: .food)
         let progress = CategoryBudgetRules.progress(for: .food, expenses: [expense], limit: 10_000)
+
         #expect(progress.remainingCents == -2000)
         #expect(progress.isOverBudget)
         #expect(progress.fractionUsed == 1)
@@ -37,6 +39,7 @@ struct CategoryBudgetTests {
 
     @Test func missingLimitsStayUnsetAndInvalidLimitsAreRejected() {
         let progress = CategoryBudgetRules.progress(for: .home, expenses: [], limit: nil)
+
         #expect(progress.limitCents == nil)
         #expect(progress.remainingCents == nil)
         #expect(progress.fractionUsed == nil)

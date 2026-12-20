@@ -27,6 +27,7 @@ struct ClaimEditorTests {
         let editor = ClaimEditorViewModel()
         var callbacks = 0
         editor.save(model: model, claim: nil) { callbacks += 1 }
+
         #expect(!editor.isSubmitting)
         #expect(!editor.completed)
         #expect(editor.validation != nil)
@@ -47,9 +48,11 @@ struct ClaimEditorTests {
         editor.date = model.referenceDate
         var callbacks = 0
         editor.save(model: model, claim: nil) { callbacks += 1 }
+
         #expect(editor.isSubmitting)
         editor.save(model: model, claim: nil) { callbacks += 1 }
         await waitForSubmission(editor)
+
         #expect(editor.completed)
         #expect(callbacks == 1)
         #expect(model.claims.count == 1)
@@ -57,8 +60,10 @@ struct ClaimEditorTests {
         #expect(model.claims.first?.payer == "Acme")
         #expect(model.claims.first?.id == editor.draftID)
         let snapshot = try await ExpenseStore(url: url).load()
+
         #expect(snapshot.claims == model.claims)
         editor.save(model: model, claim: nil) { callbacks += 1 }
+
         #expect(callbacks == 1)
     }
 
@@ -77,6 +82,7 @@ struct ClaimEditorTests {
         var callbacks = 0
         editor.save(model: model, claim: nil) { callbacks += 1 }
         await waitForSubmission(editor)
+
         #expect(!editor.completed)
         #expect(!editor.isSubmitting)
         #expect(model.error != nil)

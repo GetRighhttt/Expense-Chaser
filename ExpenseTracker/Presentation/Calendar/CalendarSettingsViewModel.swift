@@ -25,13 +25,16 @@ final class CalendarSettingsViewModel: ExpenseCalendarExporting {
 
     func setEnabled(_ enabled: Bool) async {
         guard !isRequesting else { return }
+
         message = nil
         guard enabled else {
             updatePreference(false)
             return
         }
+
         isRequesting = true
         defer { isRequesting = false }
+
         do {
             let granted = try await writer.requestAccess()
             updatePreference(granted)
@@ -57,9 +60,11 @@ final class CalendarSettingsViewModel: ExpenseCalendarExporting {
             refreshAuthorization()
             return "Your expense is saved. It wasn’t added to Apple Calendar because calendar access is off."
         }
+
         let amount = (Decimal(expense.cents) / 100).formatted(.currency(code: currency))
         let draft = ExpenseCalendarDraft(
             title: "\(expense.title) · \(amount)", date: expense.date, location: expense.place?.name)
+
         do {
             try writer.add(draft)
             return nil

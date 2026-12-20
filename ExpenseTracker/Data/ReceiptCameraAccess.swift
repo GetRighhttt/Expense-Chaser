@@ -19,5 +19,6 @@ struct ReceiptCameraAccess: ReceiptCameraAuthorizing {
         default: .denied
         }
     }
+
     func requestAccess() async -> Bool { await AVCaptureDevice.requestAccess(for: .video) }
 }

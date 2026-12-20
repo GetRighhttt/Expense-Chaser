@@ -72,6 +72,7 @@ enum RecurringBillRules {
     /// Monthly/yearly schedules keep the original calendar day instead of drifting after a short month.
     static func nextDueDate(for bill: RecurringBill, calendar: Calendar = .current) -> Date? {
         guard isValid(bill) else { return nil }
+
         let due = calendar.startOfDay(for: bill.nextDueDate)
         switch bill.frequency {
         case .weekly:
@@ -83,6 +84,7 @@ enum RecurringBillRules {
             else {
                 return nil
             }
+
             return anchoredDay(
                 calendar.component(.day, from: bill.anchorDate), in: nextMonth, calendar: calendar)
         case .yearly:
@@ -95,6 +97,7 @@ enum RecurringBillRules {
             else {
                 return nil
             }
+
             return anchoredDay(day, in: nextMonth, calendar: calendar)
         }
     }
@@ -109,6 +112,7 @@ enum RecurringBillRules {
 
     private static func anchoredDay(_ day: Int, in month: Date, calendar: Calendar) -> Date? {
         guard let days = calendar.range(of: .day, in: .month, for: month) else { return nil }
+
         return calendar.date(byAdding: .day, value: min(day, days.count) - 1, to: month)
     }
 }

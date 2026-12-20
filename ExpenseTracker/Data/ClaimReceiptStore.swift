@@ -28,6 +28,7 @@ enum ClaimReceiptStore {
     static func save(_ data: Data, type: UTType, directory: URL? = nil) throws -> String {
         let folder = directory ?? self.folder
         guard !data.isEmpty, data.count <= maximumBytes else { throw ReceiptError.size }
+
         let suffix: String
         if type.conforms(to: .pdf), let document = PDFDocument(data: data), document.pageCount > 0 {
             suffix = "pdf"
@@ -65,6 +66,7 @@ enum ClaimReceiptStore {
         else { return nil }
         return (directory ?? folder).appending(path: name)
     }
+
     static func remove(_ name: String, directory: URL? = nil) {
         if let url = url(name, directory: directory) { try? FileManager.default.removeItem(at: url) }
     }

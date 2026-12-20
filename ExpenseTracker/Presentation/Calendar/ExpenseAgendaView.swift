@@ -24,6 +24,7 @@ struct ExpenseAgendaView: UIViewControllerRepresentable {
         controller.move(to: date)
         return controller
     }
+
     func updateUIViewController(_ controller: ExpenseDayViewController, context: Context) {
         controller.expenses = expenses
         controller.currency = currency
@@ -41,6 +42,7 @@ final class ExpenseDayViewController: DayViewController {
         super.viewDidLoad()
         view.tintColor = UIColor(LedgerTheme.accent)
     }
+
     override func eventsForDate(_ date: Date) -> [EventDescriptor] {
         expenses.filter { calendar.isDate($0.date, inSameDayAs: date) }.map { expense in
             let event = Event()
@@ -55,6 +57,7 @@ final class ExpenseDayViewController: DayViewController {
             return event
         }
     }
+
     override func dayViewDidSelectEventView(_ eventView: EventView) {
         guard
             let id = (eventView.descriptor as? Event)?.userInfo as? UUID,

@@ -41,18 +41,25 @@ final class BillsViewModel {
     var formError: String?
 
     init(ledger: LedgerViewModel) { self.ledger = ledger }
+
     var isSaving: Bool { ledger.isSaving }
+
     var actionError: String? { ledger.error }
+
     var calendarNotice: String? { ledger.calendarNotice }
+
     func clearCalendarNotice() { ledger.calendarNotice = nil }
+
     var activeRows: [BillRowPresentation] {
         ledger.bills.filter { !$0.isPaused }.sorted { $0.nextDueDate < $1.nextDueDate }.map(makeRow)
     }
+
     var pausedRows: [BillRowPresentation] {
         ledger.bills.filter(\.isPaused).sorted {
             $0.title.localizedStandardCompare($1.title) == .orderedAscending
         }.map(makeRow)
     }
+
     var recentHistory: [BillHistoryPresentation] {
         ledger.billSettlements.sorted { $0.dueDate > $1.dueDate }.prefix(10).map { settlement in
             let bill = ledger.bills.first { $0.id == settlement.billID }
@@ -68,38 +75,48 @@ final class BillsViewModel {
         dueDate: Date
     ) async -> Bool {
         formError = nil
+
         let name = title.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !name.isEmpty else {
             formError = "Give this bill a name."
             return false
         }
+
         guard let cents = ExpenseRules.cents(from: amount) else {
             formError = "Enter a positive estimate with up to two decimal places."
             return false
         }
+
         let bill = RecurringBill(
             id: id, title: name, cents: cents, category: category, frequency: frequency, anchorDate: dueDate)
+
         guard RecurringBillRules.isValid(bill) else {
             formError = "Choose a valid due date."
             return false
         }
+
         return await ledger.saveBill(bill)
     }
 
     func markPaid(_ bill: RecurringBill, amount: String, date: Date) async -> Bool {
         formError = nil
+
         guard let cents = ExpenseRules.cents(from: amount) else {
             formError = "Enter a positive payment with up to two decimal places."
             return false
         }
+
         return await ledger.markBillPaid(bill, cents: cents, date: date)
     }
 
     func skip(_ bill: RecurringBill) async { _ = await ledger.skipBill(bill) }
+
     func pause(_ bill: RecurringBill, paused: Bool) async {
         _ = await ledger.setBillPaused(bill, isPaused: paused)
     }
+
     func money(_ cents: Int) -> String { ledger.money(cents) }
+
     func editableAmount(_ cents: Int) -> String {
         (Decimal(cents) / 100).formatted(.number.precision(.fractionLength(2)).grouping(.never))
     }
@@ -115,6 +132,7 @@ final class BillsViewModel {
         } else {
             status = .upcoming
         }
+
         return BillRowPresentation(
             bill: bill, amount: ledger.money(bill.cents), frequency: bill.frequency.title,
             dueDate: bill.nextDueDate.formatted(date: .abbreviated, time: .omitted), status: status)

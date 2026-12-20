@@ -155,6 +155,7 @@ struct BillsView: View {
             guard paidConfirmation else { return }
             try? await Task.sleep(for: .milliseconds(1100))
             guard !Task.isCancelled else { return }
+
             withAnimation(reduceMotion ? nil : .billConfirmation) { paidConfirmation = false }
         }
         .onChange(of: scenePhase) { _, phase in if phase != .active { paidConfirmation = false } }

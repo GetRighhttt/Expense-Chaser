@@ -25,6 +25,7 @@ protocol ReceiptTextRecognizing: Sendable {
 protocol ReceiptCameraAuthorizing {
     var isAvailable: Bool { get }
     var authorization: ReceiptCameraAuthorization { get }
+
     func requestAccess() async -> Bool
 }
 

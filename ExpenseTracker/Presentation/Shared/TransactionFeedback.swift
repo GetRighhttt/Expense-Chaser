@@ -11,12 +11,14 @@ import UIKit
 @MainActor
 final class TransactionFeedback {
     private var player: AVAudioPlayer?
+
     func saved(sound: Bool) {
         UINotificationFeedbackGenerator().notificationOccurred(.success)
         UIAccessibility.post(notification: .announcement, argument: "Expense saved")
         guard sound, let url = Bundle.main.url(forResource: "ca-ching", withExtension: "wav") else {
             return
         }
+
         do {
             try AVAudioSession.sharedInstance().setCategory(.ambient, mode: .default)
             player?.stop()
@@ -26,5 +28,6 @@ final class TransactionFeedback {
             // Visible confirmation remains available when audio is unavailable.
         }
     }
+
     func stop() { player?.stop() }
 }

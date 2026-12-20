@@ -44,29 +44,41 @@ final class LedgerViewModel {
         self.store = store
         self.calendarExport = calendarExport
     }
+
     var actualExpenses: [Expense] { ExpenseRules.actual(expenses, asOf: referenceDate) }
+
     var monthEntries: [Expense] { ExpenseRules.inMonth(expenses, month: month).sorted { $0.date > $1.date } }
+
     var monthExpenses: [Expense] { ExpenseRules.actual(monthEntries, asOf: referenceDate) }
+
     var plannedMonthExpenses: [Expense] { monthEntries.filter { isPlanned($0) } }
+
     func isPlanned(_ expense: Expense) -> Bool { ExpenseRules.isPlanned(expense, asOf: referenceDate) }
+
     func isFutureDate(_ date: Date) -> Bool {
         Calendar.current.compare(date, to: referenceDate, toGranularity: .day) == .orderedDescending
     }
+
     var availableMonths: [Date] {
         LedgerMonths.available(
             expenses: expenses, bills: bills,
             budgetKeys: Array(Set(budgets.keys).union(categoryBudgetLimits.keys)), today: referenceDate)
     }
+
     var previousMonth: Date? {
         let start = Calendar.current.dateInterval(of: .month, for: month)?.start ?? month
         return availableMonths.last { $0 < start }
     }
+
     var nextMonth: Date? {
         let start = Calendar.current.dateInterval(of: .month, for: month)?.start ?? month
         return availableMonths.first { $0 > start }
     }
+
     func goToPreviousMonth() { if let previousMonth { month = previousMonth } }
+
     func goToNextMonth() { if let nextMonth { month = nextMonth } }
+
     func refreshDate() {
         let current = Calendar.current.startOfDay(for: now())
         if !Calendar.current.isDate(current, equalTo: referenceDate, toGranularity: .month),
@@ -76,6 +88,7 @@ final class LedgerViewModel {
         }
         referenceDate = current
     }
+
     var visibleExpenses: [Expense] {
         monthEntries.filter { expense in
             (category == nil || expense.category == category)
@@ -83,32 +96,38 @@ final class LedgerViewModel {
                     || expense.place?.name.localizedCaseInsensitiveContains(query) == true)
         }
     }
+
     var total: Int { ExpenseRules.total(monthExpenses) }
+
     var filteredTotal: Int { ExpenseRules.total(ExpenseRules.actual(visibleExpenses, asOf: referenceDate)) }
+
     var monthKey: String { ExpenseRules.monthKey(month) }
+
     var budget: Int? { budgets[monthKey] }
+
     var categoryBudgets: [ExpenseCategory: Int] { categoryBudgetLimits[monthKey] ?? [:] }
+
     var groupedExpenses: [(date: Date, expenses: [Expense])] {
         Dictionary(grouping: visibleExpenses) { Calendar.current.startOfDay(for: $0.date) }
             .sorted { $0.key > $1.key }.map { ($0.key, $0.value) }
     }
+
     var categoryTotals: [(category: ExpenseCategory, cents: Int)] {
         ExpenseRules.categoryTotals(monthExpenses)
     }
+
     var dailyTotals: [(day: Date, cents: Int)] { ExpenseRules.dailyTotals(monthExpenses, month: month) }
+
     func load() async {
         guard phase != .ready else { return }
+
         phase = .loading
+
         do {
             let snapshot = try await store.load()
             guard !Task.isCancelled else { return }
             dateTimeZone = snapshot.timeZone
-            expenses = snapshot.expenses
-            claims = snapshot.claims
-            budgets = snapshot.budgets
-            categoryBudgetLimits = snapshot.categoryBudgetLimits
-            bills = snapshot.bills
-            billSettlements = snapshot.billSettlements
+            apply(snapshot)
             phase = .ready
             error = nil
         } catch {
@@ -117,6 +136,7 @@ final class LedgerViewModel {
                 "Your ledger couldn’t be opened. Your saved file has been left untouched. Please try again."
         }
     }
+
     func save(_ expense: Expense, exportToCalendar: Bool = true) async -> Bool {
         guard
             phase == .ready,
@@ -125,6 +145,7 @@ final class LedgerViewModel {
         else {
             return false
         }
+
         let isNew = !expenses.contains { $0.id == expense.id }
         var next = expenses
         if let index = next.firstIndex(where: { $0.id == expense.id }) {
@@ -132,7 +153,9 @@ final class LedgerViewModel {
         } else {
             next.append(expense)
         }
-        guard await persist(expenses: next, budgets: budgets) else { return false }
+
+        guard await persist(expenses: next) else { return false }
+
         if isNew && isPlanned(expense) {
             month = Calendar.current.dateInterval(of: .month, for: expense.date)?.start ?? expense.date
         }
@@ -141,38 +164,47 @@ final class LedgerViewModel {
         }
         return true
     }
+
     func delete(_ expense: Expense) async {
-        if await persist(expenses: expenses.filter { $0.id != expense.id }, budgets: budgets) {
-            lastDeleted = expense
-        }
+        guard await persist(expenses: expenses.filter { $0.id != expense.id }) else { return }
+        lastDeleted = expense
     }
+
     func undoDelete() async {
         guard let expense = lastDeleted else { return }
+
         if await save(expense, exportToCalendar: false) { lastDeleted = nil }
     }
+
     func setBudget(_ cents: Int) async -> Bool {
         guard cents > 0, cents <= ExpenseRules.maximumCents else { return false }
+
         var next = budgets
         next[monthKey] = cents
-        return await persist(expenses: expenses, budgets: next)
+
+        return await persist(budgets: next)
     }
+
     func setMonthlyBudget(overall: Int?, categories: [ExpenseCategory: Int]) async -> Bool {
         guard CategoryBudgetRules.areValid(overall: overall, categories: categories) else {
             error = "Enter positive budget limits with up to two decimal places."
             return false
         }
+
         let key = monthKey
         var nextBudgets = budgets
         nextBudgets[key] = overall
         var nextCategories = categoryBudgetLimits
         nextCategories[key] = categories.isEmpty ? nil : categories
-        return await persist(expenses: expenses, budgets: nextBudgets, categoryBudgetLimits: nextCategories)
+
+        return await persist(budgets: nextBudgets, categoryBudgetLimits: nextCategories)
     }
 
     func copyPreviousMonthBudget() async -> Bool {
         let calendar = Calendar.current
         let start = calendar.dateInterval(of: .month, for: month)?.start ?? month
         guard let previous = calendar.date(byAdding: .month, value: -1, to: start) else { return false }
+
         let key = ExpenseRules.monthKey(previous)
         let overall = budgets[key]
         let categories = categoryBudgetLimits[key] ?? [:]
@@ -180,6 +212,7 @@ final class LedgerViewModel {
             error = "There aren’t any limits to copy from the previous month."
             return false
         }
+
         return await setMonthlyBudget(overall: overall, categories: categories)
     }
 
@@ -188,13 +221,15 @@ final class LedgerViewModel {
             error = "Check the bill’s name, amount and schedule."
             return false
         }
+
         var next = bills
         if let index = next.firstIndex(where: { $0.id == bill.id }) {
             next[index] = bill
         } else {
             next.append(bill)
         }
-        return await persist(expenses: expenses, budgets: budgets, bills: next)
+
+        return await persist(bills: next)
     }
 
     func markBillPaid(_ bill: RecurringBill, cents: Int, date: Date) async -> Bool {
@@ -204,19 +239,21 @@ final class LedgerViewModel {
         else {
             return false
         }
+
         let paymentDate = Calendar.current.startOfDay(for: date)
         let expense = Expense(title: bill.title, cents: cents, date: paymentDate, category: bill.category)
         guard ExpenseRules.isValid(expense), paymentDate <= Calendar.current.startOfDay(for: .now) else {
             error = "Enter a valid paid amount and a payment date no later than today."
             return false
         }
+
         var nextBills = bills
         nextBills[index].nextDueDate = nextDate
         let settlement = BillSettlement(
             id: bill.occurrenceID, billID: bill.id, dueDate: bill.nextDueDate, expenseID: expense.id)
         guard
             await persist(
-                expenses: expenses + [expense], budgets: budgets, bills: nextBills,
+                expenses: expenses + [expense], bills: nextBills,
                 billSettlements: billSettlements + [settlement])
         else {
             return false
@@ -232,11 +269,13 @@ final class LedgerViewModel {
         else {
             return false
         }
+
         var nextBills = bills
         nextBills[index].nextDueDate = nextDate
         let settlement = BillSettlement(id: bill.occurrenceID, billID: bill.id, dueDate: bill.nextDueDate)
+
         return await persist(
-            expenses: expenses, budgets: budgets, bills: nextBills,
+            bills: nextBills,
             billSettlements: billSettlements + [settlement])
     }
 
@@ -245,9 +284,11 @@ final class LedgerViewModel {
             error = "This bill has changed. Please reopen it and try again."
             return false
         }
+
         var next = bills
         next[index].isPaused = isPaused
-        return await persist(expenses: expenses, budgets: budgets, bills: next)
+
+        return await persist(bills: next)
     }
 
     private func unsettledBillIndex(_ bill: RecurringBill) -> Int? {
@@ -261,37 +302,44 @@ final class LedgerViewModel {
             error = "This bill has already changed or is paused. Reopen it before recording a payment."
             return nil
         }
+
         return index
     }
 
     /// Saves a claim without changing the purchase it may reference.
     func saveClaim(_ claim: ReimbursementClaim) async -> Bool {
-        guard ReimbursementRules.isValid(claim),
-            Calendar.current.startOfDay(for: claim.date) <= referenceDate,
-            claim.repayments.allSatisfy({
-                Calendar.current.startOfDay(for: $0.date) >= Calendar.current.startOfDay(for: claim.date)
-            })
-        else {
+        guard ReimbursementRules.isValid(claim), hasValidClaimDates(claim) else {
             error = "Check the name, person, amount and repayment history."
             return false
         }
-        var next = claims
-        if let index = next.firstIndex(where: { $0.id == claim.id }) {
-            guard next[index].repayments == claim.repayments else {
-                error = "The repayments changed. Reopen this claim before editing."
-                return false
-            }
-            next[index] = claim
-        } else {
-            next.append(claim)
+
+        guard let index = claims.firstIndex(where: { $0.id == claim.id }) else {
+            return await persist(claims: claims + [claim])
         }
-        return await persist(expenses: expenses, budgets: budgets, claims: next)
+
+        guard claims[index].repayments == claim.repayments else {
+            error = "The repayments changed. Reopen this claim before editing."
+            return false
+        }
+
+        var next = claims
+        next[index] = claim
+
+        return await persist(claims: next)
+    }
+
+    private func hasValidClaimDates(_ claim: ReimbursementClaim) -> Bool {
+        let calendar = Calendar.current
+        let claimDay = calendar.startOfDay(for: claim.date)
+        guard claimDay <= referenceDate else { return false }
+
+        return claim.repayments.allSatisfy { calendar.startOfDay(for: $0.date) >= claimDay }
     }
 
     /// Deletes a claim and its repayment history together; linked purchases remain intact.
     func deleteClaim(_ claim: ReimbursementClaim) async -> Bool {
         guard claims.contains(claim) else { return false }
-        guard await persist(expenses: expenses, budgets: budgets, claims: claims.filter { $0.id != claim.id })
+        guard await persist(claims: claims.filter { $0.id != claim.id })
         else { return false }
         #if os(iOS)
             if let filename = claim.receiptFilename { ClaimReceiptStore.remove(filename) }
@@ -310,10 +358,12 @@ final class LedgerViewModel {
             error = "Enter a repayment up to the remaining balance, dated no later than today."
             return false
         }
+
         var next = claims
         next[index].repayments.append(
             ClaimRepayment(cents: cents, date: Calendar.current.startOfDay(for: date)))
-        return await persist(expenses: expenses, budgets: budgets, claims: next)
+
+        return await persist(claims: next)
     }
 
     /// Corrects a recorded repayment and restores its amount to the outstanding balance.
@@ -323,15 +373,17 @@ final class LedgerViewModel {
         else { return false }
         var next = claims
         next[index].repayments.removeAll { $0.id == repaymentID }
-        return await persist(expenses: expenses, budgets: budgets, claims: next)
+
+        return await persist(claims: next)
     }
 
     func shiftMonth(_ offset: Int) {
         let start = Calendar.current.dateInterval(of: .month, for: month)?.start ?? month
         if let date = Calendar.current.date(byAdding: .month, value: offset, to: start) { month = date }
     }
+
     private func persist(
-        expenses next: [Expense], budgets nextBudgets: [String: Int],
+        expenses nextExpenses: [Expense]? = nil, budgets nextBudgets: [String: Int]? = nil,
         categoryBudgetLimits nextCategoryLimits: [String: [ExpenseCategory: Int]]? = nil,
         bills nextBills: [RecurringBill]? = nil, billSettlements nextSettlements: [BillSettlement]? = nil,
         claims nextClaims: [ReimbursementClaim]? = nil
@@ -345,20 +397,17 @@ final class LedgerViewModel {
                 synchronizeTimeZone()
             }
         }
+
         let snapshot = LedgerSnapshot(
-            expenses: next, budgets: nextBudgets,
+            expenses: nextExpenses ?? expenses, budgets: nextBudgets ?? budgets,
             categoryBudgetLimits: nextCategoryLimits ?? categoryBudgetLimits,
             bills: nextBills ?? bills, billSettlements: nextSettlements ?? billSettlements,
             claims: nextClaims ?? claims, timeZone: dateTimeZone
         )
+
         do {
             try await store.save(snapshot)
-            expenses = snapshot.expenses
-            claims = snapshot.claims
-            budgets = snapshot.budgets
-            categoryBudgetLimits = snapshot.categoryBudgetLimits
-            bills = snapshot.bills
-            billSettlements = snapshot.billSettlements
+            apply(snapshot)
             error = nil
             return true
         } catch {
@@ -366,6 +415,16 @@ final class LedgerViewModel {
             return false
         }
     }
+
+    private func apply(_ snapshot: LedgerSnapshot) {
+        expenses = snapshot.expenses
+        claims = snapshot.claims
+        budgets = snapshot.budgets
+        categoryBudgetLimits = snapshot.categoryBudgetLimits
+        bills = snapshot.bills
+        billSettlements = snapshot.billSettlements
+    }
+
     func synchronizeTimeZone() {
         let current = TimeZone.current
         guard dateTimeZone != current else { return }
@@ -373,7 +432,9 @@ final class LedgerViewModel {
             timeZoneRefreshPending = true
             return
         }
+
         let previous = dateTimeZone
+
         func rebase(_ date: Date) -> Date { LedgerDate.rebased(date, from: previous, to: current) }
         expenses = expenses.map { expense in
             var value = expense
@@ -406,6 +467,7 @@ final class LedgerViewModel {
             }
             return value
         }
+
         month = rebase(month)
         dateTimeZone = current
     }

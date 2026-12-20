@@ -20,24 +20,30 @@ struct PlannedExpenseTests {
         let url = folder.appending(path: "ledger.sqlite")
         let model = LedgerViewModel(store: ExpenseStore(url: url), now: { today })
         await model.load()
+
         #expect(model.previousMonth == nil)
         #expect(model.nextMonth == nil)
         let expense = Expense(title: "Trip", cents: 12345, date: due, category: .leisure)
+
         #expect(await model.save(expense))
         #expect(model.total == 0)
         #expect(model.plannedMonthExpenses == [expense])
         #expect(model.previousMonth != nil)
         model.goToPreviousMonth()
+
         #expect(model.nextMonth == calendar.dateInterval(of: .month, for: due)?.start)
         model.goToNextMonth()
         today = due
         model.refreshDate()
+
         #expect(model.total == 12345)
         #expect(model.plannedMonthExpenses.isEmpty)
         model.refreshDate()
+
         #expect(model.expenses.count == 1)
         let reopened = LedgerViewModel(store: ExpenseStore(url: url), now: { due })
         await reopened.load()
+
         #expect(reopened.total == 12345)
         #expect(reopened.expenses == [expense])
     }
@@ -66,6 +72,7 @@ struct PlannedExpenseTests {
         let url = folder.appending(path: "ledger.sqlite")
         let store = ExpenseStore(url: url)
         var snapshot = try await store.load()
+
         #expect(snapshot.expenses == [expense])
         #expect(snapshot.bills == [bill])
         #expect(snapshot.billSettlements == [settlement])
@@ -74,6 +81,7 @@ struct PlannedExpenseTests {
         snapshot.expenses = []
         try await store.save(snapshot)
         let reopened = try await ExpenseStore(url: url).load()
+
         #expect(reopened.expenses.isEmpty)
         #expect(reopened.billSettlements == [settlement])
         #expect(try Data(contentsOf: legacy) == original)
@@ -83,6 +91,7 @@ struct PlannedExpenseTests {
         let today = Calendar.current.startOfDay(for: .now)
         let evening = try #require(Calendar.current.date(byAdding: .hour, value: 22, to: today))
         let expense = Expense(title: "Dinner", cents: 100, date: evening, category: .food)
+
         #expect(!ExpenseRules.isPlanned(expense, asOf: today))
     }
 
@@ -96,6 +105,7 @@ struct PlannedExpenseTests {
         let store = ExpenseStore(url: folder.appending(path: "ledger.sqlite"))
         await #expect(throws: (any Error).self) { try await store.load() }
         await #expect(throws: (any Error).self) { try await store.save(LedgerSnapshot()) }
+
         #expect(try Data(contentsOf: legacy) == original)
     }
 }

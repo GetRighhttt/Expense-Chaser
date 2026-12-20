@@ -18,6 +18,7 @@ enum LegacyLedgerReader {
     static func load(from url: URL) throws -> LedgerSnapshot {
         let archive = try JSONDecoder().decode(LedgerArchive.self, from: Data(contentsOf: url))
         guard (1...2).contains(archive.version) else { throw CocoaError(.coderReadCorrupt) }
+
         let timeZone = TimeZone.current
         let expenses = try archive.expenses.map { try $0.expense(timeZone: timeZone) }
         guard
@@ -26,6 +27,7 @@ enum LegacyLedgerReader {
         else {
             throw CocoaError(.coderReadCorrupt)
         }
+
         let categoryLimits = try archive.categoryBudgetLimits.mapValues { limits in
             try Dictionary(
                 uniqueKeysWithValues: limits.map { name, cents in
@@ -48,6 +50,7 @@ enum LegacyLedgerReader {
         else {
             throw CocoaError(.coderReadCorrupt)
         }
+
         return LedgerSnapshot(
             expenses: expenses, budgets: archive.budgets, categoryBudgetLimits: categoryLimits, bills: bills,
             billSettlements: settlements, timeZone: timeZone)
@@ -119,6 +122,7 @@ struct RecurringBillRecord: Codable {
         else {
             throw CocoaError(.coderReadCorrupt)
         }
+
         let bill = RecurringBill(
             id: id, title: title, cents: cents, category: category, frequency: frequency, anchorDate: anchor,
             nextDueDate: due, isPaused: isPaused,
@@ -128,6 +132,7 @@ struct RecurringBillRecord: Codable {
                 return calendar
             }())
         guard RecurringBillRules.isValid(bill) else { throw CocoaError(.coderReadCorrupt) }
+
         return bill
     }
 }
@@ -149,6 +154,7 @@ struct BillSettlementRecord: Codable {
     /// Restores occurrence history, rejecting an invalid due date.
     func settlement(timeZone: TimeZone) throws -> BillSettlement {
         guard let due = dueDay.date(in: timeZone) else { throw CocoaError(.coderReadCorrupt) }
+
         return BillSettlement(id: id, billID: billID, dueDate: due, expenseID: expenseID)
     }
 }
@@ -203,9 +209,11 @@ struct ExpenseRecord: Codable {
         guard let category = ExpenseCategory(rawValue: category), let date = day.date(in: timeZone) else {
             throw CocoaError(.coderReadCorrupt)
         }
+
         let expense = Expense(
             id: id, title: title, cents: cents, date: date, category: category, place: try place?.place())
         guard ExpenseRules.isValid(expense) else { throw CocoaError(.coderReadCorrupt) }
+
         return expense
     }
 }
@@ -244,6 +252,7 @@ struct CivilDay: Codable {
         else {
             return nil
         }
+
         return date
     }
 }
@@ -270,6 +279,7 @@ struct PlaceRecord: Codable {
         else {
             throw CocoaError(.coderReadCorrupt)
         }
+
         return ExpensePlace(name: name, latitude: latitude, longitude: longitude)
     }
 }

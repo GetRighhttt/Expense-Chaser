@@ -32,6 +32,7 @@ final class ClaimEditorViewModel {
     var reminderDenied = false
     var expenseID: UUID?
     var isSubmitting = false
+
     func attach(_ data: Data, type: UTType) {
         do {
             let name = try ClaimReceiptStore.save(data, type: type)
@@ -40,25 +41,74 @@ final class ClaimEditorViewModel {
             validation = nil
         } catch { validation = error.localizedDescription }
     }
+
     func formatted(_ cents: Int) -> String {
         (Decimal(cents) / 100).formatted(.number.precision(.fractionLength(2)).grouping(.never))
     }
+
     func save(model: LedgerViewModel, claim: ReimbursementClaim?, onSaved: @escaping () -> Void) {
         guard !completed, !isSubmitting, !loadingReceipt, !model.isSaving else { return }
-        guard Calendar.current.startOfDay(for: date) <= model.referenceDate,
+        guard let value = makeDraft(editing: claim, today: model.referenceDate) else { return }
+
+        isSubmitting = true
+        let wantsReminder = hasFollowUp
+        let receiptOwner = receipts
+        let committedReceipt = value.receiptFilename
+        let oldReceipt = claim?.receiptFilename
+
+        Task.scoped(
+            to: tasks,
+            operation: {
+                let reminderGranted =
+                    wantsReminder
+                    ? await ClaimReminderScheduler.shared.requestAuthorization()
+                    : true
+
+                try Task<Never, Never>.checkCancellation()
+                guard await model.saveClaim(value) else {
+                    return (saved: false, reminderGranted: reminderGranted)
+                }
+                // Receipt ownership follows the durable write even if the editor disappears.
+                receiptOwner.commit(committedReceipt, replacing: oldReceipt)
+                return (saved: true, reminderGranted: reminderGranted)
+            },
+            onSuccess: { [weak self] result in
+                guard let self else { return }
+
+                self.isSubmitting = false
+                guard result.saved else { return }
+                self.completed = true
+                guard result.reminderGranted else {
+                    self.reminderDenied = true
+                    return
+                }
+                onSaved()
+            },
+            onFailure: { [weak self] error in
+                self?.isSubmitting = false
+                self?.validation = error.localizedDescription
+            })
+    }
+
+    private func makeDraft(editing claim: ReimbursementClaim?, today: Date) -> ReimbursementClaim? {
+        let title = title.trimmingCharacters(in: .whitespacesAndNewlines)
+        let payer = payer.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard
+            Calendar.current.startOfDay(for: date) <= today,
             let cents = ExpenseRules.cents(from: amount),
-            !title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
-            !payer.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+            !title.isEmpty,
+            !payer.isEmpty
         else {
             validation = "Enter a description, person or organization, and a positive amount."
-            return
+            return nil
         }
+
         var value =
             claim
             ?? ReimbursementClaim(
                 id: draftID, title: title, payer: payer, cents: cents, date: date)
-        value.title = title.trimmingCharacters(in: .whitespacesAndNewlines)
-        value.payer = payer.trimmingCharacters(in: .whitespacesAndNewlines)
+        value.title = title
+        value.payer = payer
         value.cents = cents
         value.date = date
         value.dueDate = hasDue ? due : nil
@@ -66,44 +116,22 @@ final class ClaimEditorViewModel {
         value.receiptFilename = receiptFilename
         value.followUpDate = hasFollowUp ? followUp : nil
         value.expenseID = claim?.expenseID ?? expenseID
-        isSubmitting = true
-        let wantsReminder = hasFollowUp
-        let receiptOwner = receipts
-        let committedReceipt = value.receiptFilename
-        let oldReceipt = claim?.receiptFilename
-        Task.scoped(
-            to: tasks,
-            operation: {
-                var granted = true
-                if wantsReminder { granted = await ClaimReminderScheduler.shared.requestAuthorization() }
-                try Task<Never, Never>.checkCancellation()
-                let saved = await model.saveClaim(value)
-                // Receipt ownership follows the durable write even if the editor disappears.
-                if saved {
-                    receiptOwner.retained = committedReceipt
-                    if let oldReceipt, oldReceipt != committedReceipt {
-                        ClaimReceiptStore.remove(oldReceipt)
-                    }
-                }
-                return (saved, granted)
-            },
-            onSuccess: { [weak self] result in
-                guard let self else { return }
-                self.isSubmitting = false
-                guard result.0 else { return }
-                self.completed = true
-                if result.1 { onSaved() } else { self.reminderDenied = true }
-            },
-            onFailure: { [weak self] error in
-                self?.isSubmitting = false
-                self?.validation = error.localizedDescription
-            })
+        return value
     }
 }
 
 /// Releases only receipt copies that never became part of a committed claim.
 private final class ClaimDraftReceipts {
     var names: [String] = []
-    var retained: String?
+    private var retained: String?
+
+    /// Keeps the committed file and removes the previous copy after the ledger save succeeds.
+    func commit(_ filename: String?, replacing previous: String?) {
+        retained = filename
+        guard let previous, previous != filename else { return }
+
+        ClaimReceiptStore.remove(previous)
+    }
+
     deinit { for name in names where name != retained { ClaimReceiptStore.remove(name) } }
 }

@@ -34,6 +34,7 @@ struct ExpenseHeaderSceneTests {
         calendar.timeZone = zone
         let december = try #require(calendar.date(from: DateComponents(year: 2026, month: 12, day: 1)))
         let january = try #require(calendar.date(byAdding: .month, value: 1, to: december))
+
         #expect(ExpenseHeaderScene.scene(for: december, timeZone: zone) == .december)
         #expect(ExpenseHeaderScene.scene(for: january, timeZone: zone) == .january)
     }
@@ -45,6 +46,7 @@ struct ExpenseHeaderSceneTests {
         calendar.timeZone = utc
         let boundary = try #require(
             calendar.date(from: DateComponents(year: 2027, month: 1, day: 1, hour: 2)))
+
         #expect(ExpenseHeaderScene.scene(for: boundary, timeZone: utc) == .january)
         #expect(ExpenseHeaderScene.scene(for: boundary, timeZone: west) == .december)
     }

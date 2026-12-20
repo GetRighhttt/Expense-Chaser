@@ -16,6 +16,7 @@ final class PlaceSearchViewModel {
         let subtitle: String
         let place: ExpensePlace
     }
+
     var query = ""
     private(set) var results: [Result] = []
     private(set) var searching = false
@@ -30,23 +31,29 @@ final class PlaceSearchViewModel {
         generation = requestID
         results = []
         error = nil
+
         guard !term.isEmpty else {
             searching = false
             return
         }
+
         searching = true
         defer { if generation == requestID { searching = false } }
+
         do {
             try await Task.sleep(for: .milliseconds(350))
             try Task.checkCancellation()
+
             let request = MKLocalSearch.Request()
             request.naturalLanguageQuery = term
             request.resultTypes = .pointOfInterest
             let search = MKLocalSearch(request: request)
             self.search = search
+
             let response = try await search.start()
             try Task.checkCancellation()
             guard generation == requestID else { return }
+
             results = response.mapItems.map { item in
                 let coordinate = item.placemark.coordinate
                 return Result(
@@ -61,6 +68,7 @@ final class PlaceSearchViewModel {
             self.error = "Places couldn’t be loaded. Check your connection and try again."
         }
     }
+
     func cancel() {
         search?.cancel()
         generation = UUID()

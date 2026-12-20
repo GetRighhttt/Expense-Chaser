@@ -73,6 +73,7 @@ struct RecurringBillTests {
         #expect(RecurringBillRules.isDueToday(bill, today: today, calendar: calendar))
         #expect(!RecurringBillRules.isOverdue(bill, today: today, calendar: calendar))
         let tomorrow = try date(2026, 12, 13)
+
         #expect(RecurringBillRules.isOverdue(bill, today: tomorrow, calendar: calendar))
         bill.isPaused = true
         #expect(!RecurringBillRules.isOverdue(bill, today: tomorrow, calendar: calendar))

@@ -31,6 +31,7 @@ struct SpendingInsightsTests {
         ]
         let comparison = try #require(
             SpendingInsights.comparison(expenses: expenses, month: now, now: now, calendar: calendar))
+
         #expect(comparison.currentCents == 500)
         #expect(comparison.previousCents == 1000)
         #expect(comparison.scope == .matchedDays(12))
@@ -46,6 +47,7 @@ struct SpendingInsightsTests {
         ]
         let comparison = try #require(
             SpendingInsights.comparison(expenses: expenses, month: now, now: now, calendar: calendar))
+
         #expect(comparison.scope == .matchedDays(28))
         #expect(comparison.currentCents == 100)
         #expect(comparison.previousCents == 200)
@@ -57,6 +59,7 @@ struct SpendingInsightsTests {
         let now = try date(2024, 3, 31)
         let comparison = try #require(
             SpendingInsights.comparison(expenses: [], month: now, now: now, calendar: calendar))
+
         #expect(comparison.scope == .matchedDays(29))
         #expect(calendar.component(.day, from: comparison.currentPeriod.end) == 30)
         #expect(calendar.component(.month, from: comparison.previousPeriod.end) == 3)
@@ -75,6 +78,7 @@ struct SpendingInsightsTests {
         ]
         let comparison = try #require(
             SpendingInsights.comparison(expenses: expenses, month: selected, now: now, calendar: calendar))
+
         #expect(comparison.scope == .fullMonths)
         #expect(comparison.currentCents == 300)
         #expect(comparison.previousCents == 200)
@@ -86,6 +90,7 @@ struct SpendingInsightsTests {
         let expenses = [Expense(title: "New spending", cents: 500, date: now, category: .food)]
         let comparison = try #require(
             SpendingInsights.comparison(expenses: expenses, month: now, now: now, calendar: calendar))
+
         #expect(comparison.changeRatio == nil)
         #expect(comparison.previousCents == 0)
         #expect(
@@ -100,6 +105,7 @@ struct SpendingInsightsTests {
         let earlier = Expense(title: "Earlier food", cents: 200, date: try date(2026, 6, 1), category: .food)
         let prior = Expense(title: "Prior month", cents: 200, date: try date(2026, 5, 12), category: .food)
         let expenses = [food, home, earlier, prior]
+
         #expect(
             Set(SpendingInsights.transactions(on: selected, expenses: expenses, calendar: calendar).map(\.id))
                 == Set([food.id, home.id]))
@@ -119,8 +125,10 @@ struct SpendingInsightsTests {
         ledger.month = now
         let insights = InsightsViewModel(ledger: ledger, calendar: calendar, now: { now })
         var expense = Expense(title: "Coffee", cents: 100, date: now, category: .food)
+
         #expect(await ledger.save(expense))
         let selection = InsightsTransactionSelection(filter: .category(.food, month: now))
+
         #expect(insights.transactions(for: selection).map(\.id) == [expense.id])
         #expect(insights.comparison?.currentAmount == ledger.money(100))
         #expect(insights.comparison?.direction == .noBaseline)
@@ -130,12 +138,14 @@ struct SpendingInsightsTests {
         #expect(insights.transactions(for: selection).isEmpty)
         #expect(insights.comparison?.currentAmount == ledger.money(300))
     }
+
     @Test @MainActor func comparisonRangesUseCompleteDates() throws {
         let now = try date(2026, 6, 12)
         let ledger = LedgerViewModel()
         ledger.month = now
         let insights = InsightsViewModel(ledger: ledger, calendar: calendar, now: { now })
         let comparison = try #require(insights.comparison)
+
         #expect(!comparison.currentRange.contains("day:"))
         #expect(!comparison.previousRange.contains("day:"))
         #expect(comparison.currentRange.contains("2026"))

@@ -16,7 +16,9 @@ struct ExpenseCalendarDraft {
 @MainActor
 protocol CalendarEventWriting {
     var canWrite: Bool { get }
+
     func requestAccess() async throws -> Bool
+
     func add(_ draft: ExpenseCalendarDraft) throws
 }
 

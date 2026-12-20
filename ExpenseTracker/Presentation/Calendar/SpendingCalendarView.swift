@@ -205,6 +205,7 @@ struct SpendingCalendarView: View {
                 ExpenseEditorView(model: model, expense: expense) { editing = nil }
             }
     }
+
     private func dayCell(_ date: Date, cents: Int) -> some View {
         let selected = calendar.isDate(date, inSameDayAs: selectedDate)
         let dueCount =

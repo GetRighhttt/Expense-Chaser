@@ -23,6 +23,7 @@ struct SpendingComparison: Equatable {
     var differenceCents: Int { currentCents - previousCents }
     var changeRatio: Double? {
         guard previousCents > 0 else { return nil }
+
         return Double(differenceCents) / Double(previousCents)
     }
 }
@@ -50,6 +51,7 @@ enum SpendingInsights {
             guard let previousDays = calendar.range(of: .day, in: .month, for: previousDate) else {
                 return nil
             }
+
             let elapsedDays = calendar.component(.day, from: now)
             let matchedDays = min(elapsedDays, previousDays.count)
             guard

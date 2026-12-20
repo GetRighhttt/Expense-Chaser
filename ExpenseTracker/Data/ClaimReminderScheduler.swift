@@ -12,27 +12,36 @@ import UserNotifications
 @MainActor
 protocol ClaimNotificationBackend {
     func requestAuthorization(options: UNAuthorizationOptions) async throws -> Bool
+
     func pendingNotificationRequests() async -> [UNNotificationRequest]
+
     func removePendingNotificationRequests(withIdentifiers identifiers: [String])
+
     func authorizationStatus() async -> UNAuthorizationStatus
+
     func add(_ request: UNNotificationRequest) async throws
 }
 
 @MainActor
 private final class SystemClaimNotifications: ClaimNotificationBackend {
     let center = UNUserNotificationCenter.current()
+
     func requestAuthorization(options: UNAuthorizationOptions) async throws -> Bool {
         try await center.requestAuthorization(options: options)
     }
+
     func pendingNotificationRequests() async -> [UNNotificationRequest] {
         await center.pendingNotificationRequests()
     }
+
     func removePendingNotificationRequests(withIdentifiers identifiers: [String]) {
         center.removePendingNotificationRequests(withIdentifiers: identifiers)
     }
+
     func authorizationStatus() async -> UNAuthorizationStatus {
         await center.notificationSettings().authorizationStatus
     }
+
     func add(_ request: UNNotificationRequest) async throws { try await center.add(request) }
 }
 
@@ -67,11 +76,13 @@ final class ClaimReminderScheduler {
         revision += 1
         let currentRevision = revision
         let previous = reconciliation
+
         let task = Task { [weak self] in
             await previous?.value
             guard let self, self.revision == currentRevision else { return }
             await self.reconcile(claims, revision: currentRevision)
         }
+
         reconciliation = task
         await task.value
         if revision == currentRevision { reconciliation = nil }
@@ -81,10 +92,13 @@ final class ClaimReminderScheduler {
         schedulingError = nil
         let pending = await center.pendingNotificationRequests()
         guard revision == currentRevision else { return }
+
         center.removePendingNotificationRequests(
             withIdentifiers: pending.map(\.identifier).filter { $0.hasPrefix(prefix) })
+
         let status = await center.authorizationStatus()
         guard revision == currentRevision else { return }
+
         let scheduled = claims.filter { !$0.isPaid && ($0.followUpDate ?? .distantPast) > .now }
             .sorted { ($0.followUpDate ?? .distantFuture) < ($1.followUpDate ?? .distantFuture) }
         guard status == .authorized || status == .provisional else {
@@ -94,9 +108,11 @@ final class ClaimReminderScheduler {
             }
             return
         }
+
         // iOS caps pending local notifications. Keep the nearest reminders within that limit.
         for claim in scheduled.prefix(60) {
             guard revision == currentRevision, let date = claim.followUpDate else { return }
+
             let content = UNMutableNotificationContent()
             content.title = "Expense Chaser"
             content.body = "You have a reimbursement to follow up on."

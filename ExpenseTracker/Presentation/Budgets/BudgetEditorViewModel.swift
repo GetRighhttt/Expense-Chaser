@@ -27,6 +27,7 @@ final class BudgetEditorViewModel {
 
     func save() async -> Bool {
         guard !model.isSaving else { return false }
+
         validation = nil
         let overall: Int?
         if overallAmount.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
@@ -37,6 +38,7 @@ final class BudgetEditorViewModel {
             validation = "Enter a positive monthly limit with up to two decimal places, or leave it blank."
             return false
         }
+
         var categories: [ExpenseCategory: Int] = [:]
         for category in ExpenseCategory.allCases {
             let input = categoryAmounts[category, default: ""]
@@ -48,15 +50,18 @@ final class BudgetEditorViewModel {
             }
             categories[category] = cents
         }
+
         guard CategoryBudgetRules.areValid(overall: overall, categories: categories) else {
             validation = "One of these limits is outside the supported amount range."
             return false
         }
+
         return await model.setMonthlyBudget(overall: overall, categories: categories)
     }
 
     private static func inputAmount(_ cents: Int?) -> String {
         guard let cents else { return "" }
+
         return (Decimal(cents) / 100).formatted(.number.precision(.fractionLength(2)).grouping(.never))
     }
 }

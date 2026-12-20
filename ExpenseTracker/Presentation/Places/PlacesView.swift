@@ -18,9 +18,11 @@ private struct PlaceSummary: Identifiable {
         let located = expenses.filter { $0.place != nil }
         return Dictionary(grouping: located) { expense in
             guard let place = expense.place else { return "" }
+
             return "\(place.latitude),\(place.longitude)"
         }.compactMap { id, expenses in
             guard let place = expenses.first?.place else { return nil }
+
             return PlaceSummary(id: id, place: place, expenses: expenses)
         }.sorted { $0.cents > $1.cents }
     }
@@ -176,12 +178,14 @@ struct PlacesView: View {
                 }.presentationDetents([.medium, .large])
             }
     }
+
     private func fitPurchases() {
         let places = summaries.map(\.place)
         guard let first = places.first else {
             position = .automatic
             return
         }
+
         let latitudes = places.map(\.latitude)
         let longitudes = places.map(\.longitude)
         let minLatitude = latitudes.min() ?? first.latitude

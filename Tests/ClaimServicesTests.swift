@@ -20,15 +20,20 @@ private final class FakeClaimNotifications: ClaimNotificationBackend {
     var addStarted = false
     var resumeAdd: CheckedContinuation<Void, Never>?
     var pauseAdd = false
+
     func requestAuthorization(options: UNAuthorizationOptions) async throws -> Bool {
         prompts += 1
         return status == .authorized
     }
+
     func pendingNotificationRequests() async -> [UNNotificationRequest] { requests }
+
     func removePendingNotificationRequests(withIdentifiers identifiers: [String]) {
         requests.removeAll { identifiers.contains($0.identifier) }
     }
+
     func authorizationStatus() async -> UNAuthorizationStatus { status }
+
     func add(_ request: UNNotificationRequest) async throws {
         addStarted = true
         if pauseAdd { await withCheckedContinuation { resumeAdd = $0 } }
@@ -47,17 +52,21 @@ struct ClaimServicesTests {
             title: "Secret hotel", payer: "Private person", cents: 100,
             date: .now, followUpDate: .now.addingTimeInterval(3600))
         await scheduler.synchronize([claim])
+
         #expect(backend.prompts == 0)
         #expect(backend.requests.count == 2)
         let reminder = try #require(backend.requests.first { $0.identifier != "other-feature" })
+
         #expect(!reminder.content.body.contains(claim.title))
         #expect(!reminder.content.body.contains(claim.payer))
         claim.repayments = [ClaimRepayment(cents: 100, date: .now)]
         await scheduler.synchronize([claim])
+
         #expect(backend.requests.map(\.identifier) == ["other-feature"])
         backend.status = .denied
         claim.repayments = []
         await scheduler.synchronize([claim])
+
         #expect(backend.requests.count == 1)
         #expect(backend.prompts == 0)
         #expect(await !scheduler.requestAuthorization())
@@ -78,6 +87,7 @@ struct ClaimServicesTests {
         backend.resumeAdd?.resume()
         await first.value
         await second.value
+
         #expect(backend.requests.isEmpty)
     }
 
@@ -101,8 +111,10 @@ struct ClaimServicesTests {
         let data = try #require(document.dataRepresentation())
         let filename = try ClaimReceiptStore.save(data, type: .pdf, directory: folder)
         let url = try #require(ClaimReceiptStore.url(filename, directory: folder))
+
         #expect(try Data(contentsOf: url) == data)
         ClaimReceiptStore.remove(filename, directory: folder)
+
         #expect(!FileManager.default.fileExists(atPath: url.path))
     }
 }

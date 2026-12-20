@@ -17,6 +17,7 @@ struct CategoryBudgetProgress: Equatable {
     var isOverBudget: Bool { remainingCents.map { $0 < 0 } ?? false }
     var fractionUsed: Double? {
         guard let limitCents, limitCents > 0 else { return nil }
+
         return min(1, max(0, Double(spentCents) / Double(limitCents)))
     }
 }

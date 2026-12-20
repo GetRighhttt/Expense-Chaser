@@ -24,11 +24,13 @@ enum ReceiptAmountRules {
     /// Dates, percentages, negative amounts, and explicitly non-USD lines are excluded.
     static func candidates(in lines: [String]) -> [ReceiptAmount] {
         guard !containsUnsupportedCurrency(in: lines) else { return [] }
+
         let pattern =
             #"(?<![A-Za-z0-9$.,:/-])(?:(USD|US\$|\$)\s*)?((?:[0-9]{1,3}(?:,[0-9]{3})+(?:\.[0-9]{2})?)|(?:[0-9]+[.,][0-9]{2})|(?:[0-9]+))(?![0-9.,:/]|\s*%)"#
         guard let expression = try? NSRegularExpression(pattern: pattern, options: .caseInsensitive) else {
             return []
         }
+
         let result = lines.prefix(200).enumerated().flatMap { lineIndex, raw in
             candidates(in: raw, lineIndex: lineIndex, expression: expression)
         }
@@ -67,6 +69,7 @@ enum ReceiptAmountRules {
         else {
             return []
         }
+
         let kind = kind(in: line)
         return expression.matches(in: line, range: NSRange(line.startIndex..., in: line))
             .enumerated().compactMap { tokenIndex, match in
@@ -79,6 +82,7 @@ enum ReceiptAmountRules {
     /// Requires a currency marker or decimal amount and rejects negative or parenthesized tokens.
     private static func cents(in match: NSTextCheckingResult, line: String) -> Int? {
         guard let range = Range(match.range(at: 2), in: line) else { return nil }
+
         let token = String(line[range])
         let markedCurrency = match.range(at: 1).location != NSNotFound
         let explicitDecimal = matches(#"[.,][0-9]{2}$"#, in: token)
@@ -97,6 +101,7 @@ enum ReceiptAmountRules {
         else {
             return nil
         }
+
         let normalized: String
         if token.contains(".") {
             normalized = token.replacingOccurrences(of: ",", with: "")

@@ -14,6 +14,7 @@ struct ReceiptCameraView: UIViewControllerRepresentable {
     let onCapture: (ReceiptScanPhoto?) -> Void
 
     func makeCoordinator() -> Coordinator { Coordinator(onCapture: onCapture) }
+
     func makeUIViewController(context: Context) -> UIImagePickerController {
         let picker = UIImagePickerController()
         picker.sourceType = .camera
@@ -21,12 +22,16 @@ struct ReceiptCameraView: UIViewControllerRepresentable {
         picker.delegate = context.coordinator
         return picker
     }
+
     func updateUIViewController(_ controller: UIImagePickerController, context: Context) {}
 
     final class Coordinator: NSObject, UIImagePickerControllerDelegate, UINavigationControllerDelegate {
         private let onCapture: (ReceiptScanPhoto?) -> Void
+
         init(onCapture: @escaping (ReceiptScanPhoto?) -> Void) { self.onCapture = onCapture }
+
         func imagePickerControllerDidCancel(_ picker: UIImagePickerController) { onCapture(nil) }
+
         func imagePickerController(
             _ picker: UIImagePickerController,
             didFinishPickingMediaWithInfo info: [UIImagePickerController.InfoKey: Any]
@@ -38,6 +43,7 @@ struct ReceiptCameraView: UIViewControllerRepresentable {
                 onCapture(nil)
                 return
             }
+
             onCapture(
                 ReceiptScanPhoto(data: data, orientation: image.imageOrientation.receiptOrientation.rawValue))
         }

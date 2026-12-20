@@ -115,8 +115,7 @@ private struct CategoryBudgetProgressView: View {
                     Text(money(progress.spentCents)).font(.subheadline.weight(.semibold)).monospacedDigit()
                 }
             }
-            if
-                let fraction = progress.fractionUsed,
+            if let fraction = progress.fractionUsed,
                 let remaining = progress.remainingCents,
                 let limit = progress.limitCents
             {

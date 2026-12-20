@@ -170,6 +170,7 @@ struct ExpenseEditorView: View {
                 }
         }
     }
+
     private func save() {
         guard !completed, !model.isSaving else { return }
         guard !title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {

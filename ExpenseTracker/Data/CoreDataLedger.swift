@@ -38,6 +38,7 @@ final class CoreDataLedger {
                 FileProtectionType.completeUntilFirstUserAuthentication.rawValue
         #endif
         _ = try coordinator.addPersistentStore(type: .sqlite, at: url, options: options)
+
         context = NSManagedObjectContext(concurrencyType: .privateQueueConcurrencyType)
         context.persistentStoreCoordinator = coordinator
         context.mergePolicy = NSErrorMergePolicy
@@ -71,6 +72,7 @@ final class CoreDataLedger {
             snapshot.bills = try loadBills(timeZone: timeZone)
             snapshot.billSettlements = try loadSettlements(timeZone: timeZone)
             snapshot.claims = try loadClaims(timeZone: timeZone)
+
             try validate(snapshot)
             return snapshot
         }
@@ -84,6 +86,7 @@ final class CoreDataLedger {
     /// - Throws: A permission error for read-only stores, invalid-data errors, or save errors.
     func save(_ snapshot: LedgerSnapshot) throws {
         guard !readOnly else { throw CocoaError(.fileWriteNoPermission) }
+
         try validate(snapshot)
         try context.performAndWait {
             do {
@@ -92,12 +95,14 @@ final class CoreDataLedger {
                 let bills = try updateBills(snapshot)
                 try updateSettlements(snapshot, bills: bills)
                 try updateClaims(snapshot)
+
                 if try !isInitialized {
                     let marker = NSEntityDescription.insertNewObject(
                         forEntityName: "LedgerMetadata", into: context)
                     marker.setValue("initialized", forKey: "key")
                     marker.setValue("1", forKey: "value")
                 }
+
                 // One SQLite transaction includes expenses, limits, schedules, settlements and the import marker.
                 if context.hasChanges { try context.save() }
             } catch {
@@ -119,12 +124,16 @@ final class CoreDataLedger {
         let records = try fetch("LedgerMetadata").filter { $0.value(forKey: "key") as? String == "claims.v1" }
         guard records.count <= 1 else { throw corrupt() }
         guard let record = records.first else { return [] }
+
         let text: String = try record.required("value")
         guard let data = Data(base64Encoded: text) else { throw corrupt() }
+
         let archive = try JSONDecoder().decode(ClaimsArchive.self, from: data)
         guard archive.version == 1 else { throw corrupt() }
+
         return archive.claims.map { claim in
             var claim = claim
+
             func rebase(_ date: Date) -> Date {
                 LedgerDate.rebased(date, from: archive.timeZone, to: timeZone)
             }
@@ -155,6 +164,7 @@ final class CoreDataLedger {
             guard let category = ExpenseCategory(rawValue: try object.required("category")) else {
                 throw corrupt()
             }
+
             var place: ExpensePlace?
             if let name = object.value(forKey: "placeName") as? String {
                 let latitude = try object.number("latitude").doubleValue
@@ -200,6 +210,7 @@ final class CoreDataLedger {
             else {
                 throw corrupt()
             }
+
             var calendar = Calendar.current
             calendar.timeZone = timeZone
             return RecurringBill(
@@ -215,6 +226,7 @@ final class CoreDataLedger {
     private func loadSettlements(timeZone: TimeZone) throws -> [BillSettlement] {
         return try fetch("LedgerSettlement", ordered: true).map { object in
             guard let bill = object.value(forKey: "bill") as? NSManagedObject else { throw corrupt() }
+
             return BillSettlement(
                 id: try object.required("id"), billID: try bill.required("id"),
                 dueDate: try readDay("due", from: object, timeZone: timeZone),
@@ -243,6 +255,7 @@ final class CoreDataLedger {
     /// Reconciles overall and category limits using distinct keys within each month.
     private func updateBudgets(_ snapshot: LedgerSnapshot) throws {
         var existing = try objects("LedgerBudget", key: "key", as: String.self)
+
         func save(_ cents: Int, month: String, category: ExpenseCategory?) {
             let key = category.map { "category:\(month):\($0.rawValue)" } ?? "overall:\(month)"
             let object = existing.removeValue(forKey: key) ?? insert("LedgerBudget")
@@ -284,6 +297,7 @@ final class CoreDataLedger {
         var existing = try objects("LedgerSettlement", key: "id", as: String.self)
         for (order, settlement) in snapshot.billSettlements.enumerated() {
             guard let bill = bills[settlement.billID] else { throw corrupt() }
+
             let object = existing.removeValue(forKey: settlement.id) ?? insert("LedgerSettlement")
             object.setValue(settlement.id, forKey: "id")
             object.setValue(settlement.expenseID, forKey: "expenseID")
@@ -333,6 +347,7 @@ final class CoreDataLedger {
             month: try object.number(prefix + "Month").intValue,
             day: try object.number(prefix + "Day").intValue)
         guard let date = day.date(in: timeZone) else { throw corrupt() }
+
         return date
     }
 
@@ -356,6 +371,7 @@ final class CoreDataLedger {
         else {
             throw corrupt()
         }
+
         for expense in snapshot.expenses {
             if let place = expense.place {
                 guard
@@ -378,8 +394,10 @@ extension NSManagedObject {
     /// Reads a required typed attribute or reports corrupt storage. Call on the context queue.
     fileprivate func required<Value>(_ key: String) throws -> Value {
         guard let value = value(forKey: key) as? Value else { throw CocoaError(.coderReadCorrupt) }
+
         return value
     }
+
     /// Reads a required numeric attribute without coercing missing values to zero.
     fileprivate func number(_ key: String) throws -> NSNumber { try required(key) }
 }

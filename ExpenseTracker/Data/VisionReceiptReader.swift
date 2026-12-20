@@ -49,6 +49,7 @@ struct VisionReceiptReader: ReceiptTextRecognizing {
     private static func lines(from observations: [VNRecognizedTextObservation]) -> [String] {
         let fragments = observations.compactMap { observation -> (text: String, bounds: CGRect)? in
             guard let text = observation.topCandidates(1).first, text.confidence >= 0.45 else { return nil }
+
             return (text.string, observation.boundingBox)
         }.sorted { $0.bounds.midY > $1.bounds.midY }
         // Vision can return a label and its amount separately; merge only the same physical row.

@@ -17,11 +17,14 @@ struct LoadingPennyMotion {
     let trailingAngle: Double
     let leadingRise: Double
     let trailingRise: Double
+
     init(date: Date, reduceMotion: Bool) {
         let seconds = date.timeIntervalSinceReferenceDate
+
         func angle(_ period: Double) -> Double {
             reduceMotion ? 0 : seconds.truncatingRemainder(dividingBy: period) / period * 360
         }
+
         func rise(_ period: Double, phase: Double) -> Double {
             reduceMotion
                 ? 0

@@ -150,6 +150,7 @@ struct LedgerRootView: View {
         }
         .onChange(of: model.claims) { old, new in
             guard model.phase == .ready else { return }
+
             let recordedNewRepayment = new.contains { claim in
                 guard let previous = old.first(where: { $0.id == claim.id }) else { return false }
                 return claim.repayments.contains { payment in
@@ -226,6 +227,7 @@ struct LedgerRootView: View {
             }
         }
     }
+
     private func claimsNavigation<Content: View>(@ViewBuilder content: () -> Content) -> some View {
         NavigationStack {
             content().toolbar {

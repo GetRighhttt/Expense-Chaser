@@ -39,6 +39,7 @@ struct ExpenseCoreTests {
         let store = ExpenseStore(url: folder.appending(path: "ledger.sqlite"))
         let model = LedgerViewModel(store: store)
         await model.load()
+
         #expect(model.expenses.isEmpty)
         var item = Expense(
             title: "Coffee", cents: 499, date: Calendar.current.startOfDay(for: .now), category: .food)
@@ -47,13 +48,16 @@ struct ExpenseCoreTests {
         #expect(await model.save(item))
         #expect(model.expenses.count == 1)
         await model.delete(item)
+
         #expect(model.expenses.isEmpty)
         await model.undoDelete()
         await model.undoDelete()
+
         #expect(model.expenses == [item])
         #expect(await model.setBudget(50_000))
         let reopened = LedgerViewModel(store: store)
         await reopened.load()
+
         #expect(reopened.expenses == [item])
         #expect(reopened.budget == 50_000)
         #expect(reopened.total == 599)
@@ -68,6 +72,7 @@ struct ExpenseCoreTests {
         try original.write(to: url)
         let model = LedgerViewModel(store: ExpenseStore(url: url))
         await model.load()
+
         #expect(model.phase == .failed)
         #expect(
             await model.save(
@@ -84,6 +89,7 @@ struct ExpenseCoreTests {
         _ = try await ExpenseStore(url: url).load()
         let model = LedgerViewModel(store: ExpenseStore(url: url, readOnly: true))
         await model.load()
+
         #expect(model.phase == .ready)
         #expect(
             await model.save(

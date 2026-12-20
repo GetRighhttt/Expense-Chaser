@@ -34,6 +34,7 @@ struct LedgerFeatureIntegrationTests {
         let store = ExpenseStore(url: url)
         let model = LedgerViewModel(store: store)
         await model.load()
+
         #expect(model.phase == .ready)
         #expect(model.expenses.first?.id == identifier)
         #expect(model.total == 499)
@@ -42,6 +43,7 @@ struct LedgerFeatureIntegrationTests {
         #expect(await model.setMonthlyBudget(overall: 50_000, categories: [.food: 15_000]))
         let reopened = LedgerViewModel(store: store)
         await reopened.load()
+
         #expect(reopened.expenses == model.expenses)
         #expect(reopened.categoryBudgets == [.food: 15_000])
         #expect(try Data(contentsOf: legacyURL) == original)
@@ -53,9 +55,11 @@ struct LedgerFeatureIntegrationTests {
         defer { try? FileManager.default.removeItem(at: folder) }
         let model = LedgerViewModel(store: ExpenseStore(url: folder.appending(path: "ledger.sqlite")))
         await model.load()
+
         #expect(await model.setMonthlyBudget(overall: 50_000, categories: [.food: 10_000, .home: 20_000]))
         let previous = model.month
         model.shiftMonth(1)
+
         #expect(model.categoryBudgets.isEmpty)
         #expect(await model.copyPreviousMonthBudget())
         #expect(model.budget == 50_000)
@@ -75,6 +79,7 @@ struct LedgerFeatureIntegrationTests {
         let store = ExpenseStore(url: folder.appending(path: "ledger.sqlite"))
         let model = LedgerViewModel(store: store)
         await model.load()
+
         #expect(await model.setMonthlyBudget(overall: 50_000, categories: [.home: 25_000]))
         let today = Calendar.current.startOfDay(for: .now)
         let bill = RecurringBill(
@@ -90,6 +95,7 @@ struct LedgerFeatureIntegrationTests {
         #expect(model.bills.first?.nextDueDate == RecurringBillRules.nextDueDate(for: bill))
         let reopened = LedgerViewModel(store: store)
         await reopened.load()
+
         #expect(reopened.bills == model.bills)
         #expect(reopened.billSettlements == model.billSettlements)
         #expect(reopened.expenses == model.expenses)
@@ -109,8 +115,10 @@ struct LedgerFeatureIntegrationTests {
         #expect(model.total == 0 && model.expenses.isEmpty)
         #expect(model.billSettlements.first?.expenseID == nil)
         let advanced = try #require(model.bills.first)
+
         #expect(await model.setBillPaused(advanced, isPaused: true))
         let paused = try #require(model.bills.first)
+
         #expect(await model.markBillPaid(paused, cents: 3000, date: today) == false)
         #expect(await model.setBillPaused(paused, isPaused: false))
         let resumed = try #require(model.bills.first)
@@ -118,21 +126,25 @@ struct LedgerFeatureIntegrationTests {
         let readOnly = LedgerViewModel(
             store: ExpenseStore(url: folder.appending(path: "ledger.sqlite"), readOnly: true))
         await readOnly.load()
+
         #expect(await readOnly.markBillPaid(resumed, cents: 3000, date: today) == false)
         #expect(readOnly.bills.first == resumed)
         #expect(readOnly.billSettlements == history)
         #expect(readOnly.expenses.isEmpty)
     }
+
     @Test func nonGregorianMonthKeysIdentifyDistinctPeriods() throws {
         var calendar = Calendar(identifier: .islamicCivil)
         calendar.timeZone = try #require(TimeZone(secondsFromGMT: 0))
         let start = try #require(calendar.date(from: DateComponents(year: 1448, month: 1, day: 1)))
         let dates = try (0..<30).map { try #require(calendar.date(byAdding: .month, value: $0, to: start)) }
         let keys = dates.map { ExpenseRules.monthKey($0, calendar: calendar) }
+
         #expect(Set(keys).count == dates.count)
         var gregorian = Calendar(identifier: .gregorian)
         gregorian.timeZone = calendar.timeZone
         let oldKeys = dates.map { ExpenseRules.monthKey($0, calendar: gregorian) }
+
         #expect(Set(oldKeys).count < dates.count)
     }
 
@@ -145,6 +157,7 @@ struct LedgerFeatureIntegrationTests {
         destination.timeZone = chicago
         let date = try #require(source.date(from: DateComponents(year: 2028, month: 2, day: 29)))
         let rebased = LedgerDate.rebased(date, from: tokyo, to: chicago)
+
         #expect(
             destination.dateComponents([.year, .month, .day], from: rebased)
                 == DateComponents(year: 2028, month: 2, day: 29))

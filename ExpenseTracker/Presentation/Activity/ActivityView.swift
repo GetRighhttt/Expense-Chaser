@@ -161,6 +161,7 @@ struct ActivityView: View {
         }
         .sheet(isPresented: $showBudget) { BudgetOverviewView(model: model) }
     }
+
     private func filterPill(_ title: String, category: ExpenseCategory?) -> some View {
         Button {
             model.category = category

@@ -17,11 +17,13 @@ private final class TestCalendarWriter: CalendarEventWriting {
     var failsToSave = false
     var requestCount = 0
     var drafts: [ExpenseCalendarDraft] = []
+
     func requestAccess() async throws -> Bool {
         requestCount += 1
         canWrite = grantsAccess
         return grantsAccess
     }
+
     func add(_ draft: ExpenseCalendarDraft) throws {
         if failsToSave { throw CocoaError(.fileWriteUnknown) }
         drafts.append(draft)
@@ -36,12 +38,14 @@ struct CalendarExportTests {
         let writer = TestCalendarWriter()
         let settings = CalendarSettingsViewModel(preferences: preferences, writer: writer)
         let expense = Expense(title: "Coffee", cents: 499, date: .now, category: .food)
+
         #expect(!settings.isEnabled)
         #expect(settings.exportNewExpense(expense, currency: "USD") == nil)
         #expect(writer.requestCount == 0)
         #expect(writer.drafts.isEmpty)
         writer.grantsAccess = false
         await settings.setEnabled(true)
+
         #expect(!settings.isEnabled)
         #expect(settings.message != nil)
         #expect(writer.requestCount == 1)
@@ -54,19 +58,24 @@ struct CalendarExportTests {
         let writer = TestCalendarWriter()
         let settings = CalendarSettingsViewModel(preferences: preferences, writer: writer)
         await settings.setEnabled(true)
+
         #expect(settings.isEnabled)
         let expense = Expense(title: "Coffee", cents: 499, date: .now, category: .food)
+
         #expect(settings.exportNewExpense(expense, currency: "USD") == nil)
         #expect(writer.drafts.count == 1)
         #expect(writer.drafts.first?.title.contains("Coffee") == true)
         #expect(writer.drafts.first?.date == expense.date)
         let reopened = CalendarSettingsViewModel(preferences: preferences, writer: writer)
+
         #expect(reopened.isEnabled)
         await settings.setEnabled(false)
+
         #expect(settings.exportNewExpense(expense, currency: "USD") == nil)
         #expect(writer.drafts.count == 1)
         writer.canWrite = false
         reopened.refreshAuthorization()
+
         #expect(!reopened.isEnabled)
     }
 
@@ -91,6 +100,7 @@ struct CalendarExportTests {
         #expect(await ledger.save(expense))
         await ledger.delete(expense)
         await ledger.undoDelete()
+
         #expect(writer.drafts.count == 1)
         writer.failsToSave = true
         let another = Expense(
@@ -99,6 +109,7 @@ struct CalendarExportTests {
         #expect(ledger.expenses.contains(another))
         #expect(ledger.calendarNotice != nil)
         let reopened = try await ExpenseStore(url: folder.appending(path: "ledger.sqlite")).load()
+
         #expect(reopened.expenses.contains(another))
     }
 }

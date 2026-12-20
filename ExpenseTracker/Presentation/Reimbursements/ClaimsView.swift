@@ -19,6 +19,7 @@ struct ClaimsView: View {
     private var presentation: ClaimsViewModel {
         ClaimsViewModel(claims: model.claims, today: model.referenceDate)
     }
+
     private var claims: [ReimbursementClaim] { presentation.visible(mode: mode, query: query) }
     var body: some View {
         List {
@@ -45,11 +46,9 @@ struct ClaimsView: View {
                         "\(payer) · \(model.money(claims.filter { $0.payer == payer }.reduce(0) { $0 + $1.remainingCents })) outstanding"
                     ) { ForEach(claims.filter { $0.payer == payer }) { row($0) } }
                 }
-            } else {
-                if !claims.isEmpty {
-                    Section(mode == .history ? "Money received" : "Open claims") {
-                        ForEach(claims) { row($0) }
-                    }
+            } else if !claims.isEmpty {
+                Section(mode == .history ? "Money received" : "Open claims") {
+                    ForEach(claims) { row($0) }
                 }
             }
             if mode == .outstanding && query.isEmpty {
@@ -88,6 +87,7 @@ struct ClaimsView: View {
         }
         .sheet(isPresented: $adding) { ClaimEditorView(model: model) }
     }
+
     private var emptyHome: Bool {
         mode == .outstanding && presentation.outstandingCents == 0 && query.isEmpty
     }
@@ -191,6 +191,7 @@ struct ClaimsView: View {
             }.padding(.vertical, 5)
         }
     }
+
     private func rowAmount(_ claim: ReimbursementClaim) -> some View {
         Text(model.money(mode == .history ? claim.repaidCents : claim.remainingCents))
             .monospacedDigit().lineLimit(1).minimumScaleFactor(0.6)
@@ -378,6 +379,7 @@ struct ClaimEditorView: View {
             }
         }
     }
+
     private func save() { editor.save(model: model, claim: claim) { dismiss() } }
 }
 
@@ -385,6 +387,7 @@ struct ClaimEditorView: View {
 enum SpendingTool: String, CaseIterable, Identifiable {
     case purchases, budgets, bills, calendar, insights, places
     var id: Self { self }
+
     var settingsTitle: String {
         switch self {
         case .calendar: "Spending calendar"
@@ -394,6 +397,7 @@ enum SpendingTool: String, CaseIterable, Identifiable {
         default: rawValue.capitalized
         }
     }
+
     var symbol: String {
         switch self {
         case .purchases: "basket.fill"
