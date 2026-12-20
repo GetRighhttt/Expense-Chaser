@@ -1,0 +1,18 @@
+[
+  {
+    "file": "expense-chaser-search-1920x1280.png",
+    "width": 1920,
+    "height": 1280,
+    "opaque": true,
+    "sha256": "93f629fd193732c2ef6e15a39d99f5e3d123b95046cbfb6dcb52f04d4c96a39c",
+    "source": "/Users/stefanbayne/XcodeProjects/AppStoreArtwork/2026-12-12/search-results/expense-chaser-search-1920x1280.png"
+  },
+  {
+    "file": "expense-chaser-header.png",
+    "width": 3840,
+    "height": 1646,
+    "opaque": true,
+    "sha256": "f11117df154e235122f06b914110ed9a1cfbd03ab630b01fedab7e724abadd5b",
+    "source": "/Users/stefanbayne/XcodeProjects/Expense-Tracker/docs/releases/1.0.0/header/expense-chaser-header.png"
+  }
+]
