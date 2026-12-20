@@ -15,17 +15,15 @@ You covered the expense. Keep track until you are paid back.
 Expense Chaser helps you track work reimbursements and money people owe you, with no account or bank connection required.
 
 • Record who owes you, what it was for and the amount owed.
-• Keep unpaid claims visible across months.
-• Group outstanding balances by person, employer or client.
-• Record partial repayments and see the remaining balance.
-• Add optional expected repayment dates, requested dates and notes.
+• Keep unpaid claims visible across months and group balances by person, employer or client.
+• Record partial repayments and see what remains.
+• Add expected repayment dates, requested dates and notes.
 • Scan a receipt on-device to suggest an amount, then review it before saving.
-• Share a claim summary using the system share sheet.
-• Attach a receipt photo or image/PDF file and preview or share it.
-• Set optional local follow-up notifications for unpaid claims.
-• Keep existing purchases in your personal spending ledger.
+• Attach a receipt photo or image/PDF file and share it or a claim summary through the system share sheet.
+• Set optional local follow-up reminders for unpaid claims.
+• Keep your purchases, budgets, bills, calendar, insights and merchant maps in Spending tools.
 
-Amounts are recorded in USD. Data stays on your device. Scanning photos are discarded; separately attached receipt photos and image/PDF files are stored locally. Repayments are manually recorded; Expense Chaser does not send money or automatically contact anyone.
+Amounts are recorded in USD. The ledger stays on your device. Scan images are discarded after review. Separately attached receipts are stored locally. You enter repayments manually.
 
 ## Promotional text
 
@@ -40,4 +38,4 @@ Recheck published contents and availability before submission.
 
 ## Device compatibility
 
-The app targets iPhone and iPad. The reimbursement workflow was tested on an iPad simulator and on an Apple silicon Mac running the iPad app. Mac App Store availability is pending.
+The app targets iPhone and iPad. The reimbursement workflow was tested on an iPad simulator and on an Apple silicon Mac running the iPad app. Apple silicon availability is enabled in the App Store Connect draft.
