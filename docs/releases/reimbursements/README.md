@@ -19,8 +19,9 @@ The release candidate is the universal iPhone and iPad app, bundle ID `com.stefa
 ## App Store Connect
 
 - The [existing record](https://appstoreconnect.apple.com/apps/6846503178/distribution/ios/version/inflight) is editable again. Version 1.0.0 is in Prepare for Submission. The reimbursement subtitle, description, promotional text and keywords are saved. Automatic release after approval is selected.
+- App Store Connect reports that build 3 has no App Clip. An App Clip would require a new build that bundles it.
 - Apple silicon Mac availability is enabled in Pricing and Availability. The account shows 175 storefronts as Not Available. Verify the intended storefronts before submission. Vision Pro availability is off.
-- Build 3 uploaded, processed and was saved to the 1.0.0 version draft. TestFlight lists it as Ready to Submit. The version is still in Prepare for Submission. Its App Review attachment and notes still reference build 2 and the previous spending workflow.
+- Build 3 uploaded, processed and was saved to the 1.0.0 version draft. TestFlight lists it as Ready to Submit. The version is still in Prepare for Submission. App Review notes now cover the build 3 reimbursement workflow. Replace the existing build 2 attachment with a physical iPhone walkthrough of build 3 before review.
 - Before submission, verify the candidate’s receipt import and sharing, follow-up delivery, permission recovery, and upgrade from a build 2 ledger. App Privacy displays Data Not Collected. The current public support and privacy URLs still serve the previous spending version from GitHub's master branch. Publish the updated documents and verify the replacement review attachment before submission.
 
 [Apple SDK requirements](https://developer.apple.com/support/upcoming-requirements/) · [Apple screenshot specifications](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/)
