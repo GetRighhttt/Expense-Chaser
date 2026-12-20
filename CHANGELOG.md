@@ -1,4 +1,4 @@
-# 1.0.0 (3) — reimbursement release candidate
+# 1.0.0 (3) — submitted for App Review
 
 - Focus the app on outstanding reimbursements and money owed, grouped by payer with repayment history.
 - Add partial repayments, requested/expected dates, notes and existing-purchase conversion.
