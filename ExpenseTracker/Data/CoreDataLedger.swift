@@ -70,6 +70,7 @@ final class CoreDataLedger {
             try loadBudgets(into: &snapshot)
             snapshot.bills = try loadBills(timeZone: timeZone)
             snapshot.billSettlements = try loadSettlements(timeZone: timeZone)
+            snapshot.claims = try loadClaims(timeZone: timeZone)
             try validate(snapshot)
             return snapshot
         }
@@ -90,7 +91,8 @@ final class CoreDataLedger {
                 try updateBudgets(snapshot)
                 let bills = try updateBills(snapshot)
                 try updateSettlements(snapshot, bills: bills)
-                if try fetch("LedgerMetadata").isEmpty {
+                try updateClaims(snapshot)
+                if try !isInitialized {
                     let marker = NSEntityDescription.insertNewObject(
                         forEntityName: "LedgerMetadata", into: context)
                     marker.setValue("initialized", forKey: "key")
@@ -103,6 +105,48 @@ final class CoreDataLedger {
                 throw error
             }
         }
+    }
+
+    /// Versioned payload shares the existing metadata schema and the ledger's atomic transaction.
+    /// Keeping the original Core Data model lets existing installations open without a schema migration.
+    private struct ClaimsArchive: Codable {
+        var version = 1
+        var timeZone: TimeZone
+        var claims: [ReimbursementClaim]
+    }
+
+    private func loadClaims(timeZone: TimeZone) throws -> [ReimbursementClaim] {
+        let records = try fetch("LedgerMetadata").filter { $0.value(forKey: "key") as? String == "claims.v1" }
+        guard records.count <= 1 else { throw corrupt() }
+        guard let record = records.first else { return [] }
+        let text: String = try record.required("value")
+        guard let data = Data(base64Encoded: text) else { throw corrupt() }
+        let archive = try JSONDecoder().decode(ClaimsArchive.self, from: data)
+        guard archive.version == 1 else { throw corrupt() }
+        return archive.claims.map { claim in
+            var claim = claim
+            func rebase(_ date: Date) -> Date {
+                LedgerDate.rebased(date, from: archive.timeZone, to: timeZone)
+            }
+            claim.date = rebase(claim.date)
+            claim.dueDate = claim.dueDate.map(rebase)
+            claim.requestedDate = claim.requestedDate.map(rebase)
+            claim.repayments = claim.repayments.map { payment in
+                var payment = payment
+                payment.date = rebase(payment.date)
+                return payment
+            }
+            return claim
+        }
+    }
+
+    private func updateClaims(_ snapshot: LedgerSnapshot) throws {
+        let data = try JSONEncoder().encode(
+            ClaimsArchive(timeZone: snapshot.timeZone, claims: snapshot.claims))
+        let existing = try fetch("LedgerMetadata").first { $0.value(forKey: "key") as? String == "claims.v1" }
+        let object = existing ?? insert("LedgerMetadata")
+        object.setValue("claims.v1", forKey: "key")
+        object.setValue(data.base64EncodedString(), forKey: "value")
     }
 
     /// Maps expense records on the context queue, preserving order and validating optional places.
@@ -295,6 +339,8 @@ final class CoreDataLedger {
     /// Rejects invalid domain values, duplicate IDs, orphan settlements, and invalid coordinates.
     private func validate(_ snapshot: LedgerSnapshot) throws {
         guard
+            snapshot.claims.allSatisfy(ReimbursementRules.isValid),
+            Set(snapshot.claims.map(\.id)).count == snapshot.claims.count,
             snapshot.expenses.allSatisfy(ExpenseRules.isValid),
             snapshot.bills.allSatisfy(RecurringBillRules.isValid),
             Set(snapshot.expenses.map(\.id)).count == snapshot.expenses.count,

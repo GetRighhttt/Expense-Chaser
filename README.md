@@ -2,13 +2,25 @@
 
 ![Expense Chaser artwork with a copper penny, ledger, and wooded landscape](docs/readme-header.jpg)
 
-A lightweight iPhone expense tracker for everyday spending. Log purchases, see your monthly total, and add budgets or recurring bill tracking when you need them.
+An iPhone and iPad companion for reimbursements and money people owe you. Track outstanding claims across months, group balances by payer, and record partial repayments until you are paid back.
+
+Version 1.0.0 build 3 is the reimbursement release candidate. See the [release guide](docs/releases/reimbursements/README.md) for build, device, and App Store Connect status.
 
 I first built this idea in [Flutter](https://github.com/GetRighhttt/ExpenseTrackerFlutter). This rebuild uses SwiftUI and a new copper-and-forest design, with native charts, maps, and calendar integration.
 
 ## Screenshots
 
-Captured on a physical iPhone 17 Pro with an isolated demo ledger. Tap an image to see the full screen.
+Captured on a physical iPhone 17 Pro with an isolated sample ledger. Tap an image to see the full screen.
+
+| Outstanding | Partial repayment | People |
+| :---: | :---: | :---: |
+| <a href="docs/releases/reimbursements/screenshots/02-outstanding.png"><img src="docs/releases/reimbursements/screenshots/02-outstanding.png" width="220" alt="Outstanding claim and spending tools"></a> | <a href="docs/releases/reimbursements/screenshots/04-remaining.png"><img src="docs/releases/reimbursements/screenshots/04-remaining.png" width="220" alt="Remaining balance after a partial repayment"></a> | <a href="docs/releases/reimbursements/screenshots/05-people.png"><img src="docs/releases/reimbursements/screenshots/05-people.png" width="220" alt="Outstanding balances grouped by payer"></a> |
+
+[Watch the reimbursement walkthrough](docs/releases/reimbursements/video/Expense-Chaser-Ledger-iPhone.mp4).
+
+### Spending tools
+
+These screenshots show the original spending ledger.
 
 | Activity | Calendar | Insights |
 | :---: | :---: | :---: |
@@ -24,15 +36,17 @@ Captured on a physical iPhone 17 Pro with an isolated demo ledger. Tap an image 
 
 ## Features
 
-- Optionally scan a receipt or price tag on-device, review the suggested USD amount, and fill the expense form. Scans stop waiting after five seconds and let you retry or enter the amount manually. Photos are transient; saving remains explicit.
-- Record and edit expenses, search purchases, filter by month or category, and undo a deletion.
-- Set monthly and category budgets, copy last month's limits, and inspect contributing purchases.
-- Plan weekly, monthly, and yearly bills. Confirm the actual payment amount and date, skip an occurrence, or pause the schedule.
-- Review spending through the calendar, CalendarKit day agenda, interactive charts, and merchant maps.
-- Get penny animations, a ca-ching sound, and haptic feedback when an expense saves. Sound is optional.
-- Choose whether new expenses become all-day Apple Calendar events. Export is off by default; calendar copies do not change when an expense is edited or deleted.
+- Track claims by payer, description, amount owed and purchase date, with optional expected/requested dates and notes.
+- Keep outstanding balances across months; group them by payer and review repayment history.
+- Record partial or full repayments and correct repayment entries.
+- Convert an existing purchase into a claim without treating all old purchases as money owed.
+- Scan receipt amounts on-device and review before saving. Scanning photos are transient.
+- Separately attach a receipt photo or image/PDF file smaller than 15 MB; preview and share the saved attachment.
+- Opt into local follow-up notifications for unpaid claims. Notifications remind you without contacting payers.
+- Share a claim summary through the system share sheet.
+- Open Purchases, Budgets, Bills, Calendar, Insights and Places directly from Spending tools on the Outstanding tab. The same tools remain available in Settings.
 
-The ledger is stored on-device. This version records USD and starts with an empty ledger outside the screenshot tests.
+The ledger and attachments are stored on-device. Amounts use USD. Repayments are entered manually; the app does not connect to banks or transfer money. New reimbursement workflow verification is tracked in the release-preparation guide.
 
 ## Architecture and technology
 
@@ -64,10 +78,14 @@ Select the `ExpenseTracker` scheme, choose your development team, and run on an 
 swift test
 ```
 
-The core suite has 59 passing tests, including real Vision OCR, receipt amount selection, five-second timeout recovery, cancellation, and late-result handling. Physical-iPhone checks cover expense persistence, bill payments, category budgets, insight drill-downs, maps, and larger text. See the [engineering notes](docs/ENGINEERING.md) for build commands, calendar behavior, and remaining checks. Earlier dark-mode captures are in [media](media).
+The core suite has 70 passing tests covering reimbursements, receipt attachments, reminders, existing ledger persistence, and receipt scanning. Physical-iPhone checks cover expense persistence, bill payments, category budgets, insight drill-downs, maps, and larger text. See the [engineering notes](docs/ENGINEERING.md) for build commands, calendar behavior, and remaining checks. Earlier dark-mode captures are in [media](media).
 
 Questions and feedback: stefanbusiness95@gmail.com
 
 ## Release preparation
 
-Version 1.0.0 artifacts, store media, privacy links and outstanding physical-device evidence are tracked in the [release guide](docs/releases/1.0.0/README.md).
+See the [build 3 release guide](docs/releases/reimbursements/README.md) for the current candidate and [build 2 release evidence](docs/releases/1.0.0/README.md) for the original spending-ledger draft.
+
+## Device compatibility
+
+The app targets iPhone and iPad. The reimbursement workflow was tested on an iPad simulator and on an Apple silicon Mac running the iPad app. Mac App Store availability is pending.

@@ -23,8 +23,7 @@ struct ExpenseTrackerApp: App {
                     defaults.removePersistentDomain(forName: suite)
                     try? FileManager.default.removeItem(at: folder)
                 }
-                if
-                    ProcessInfo.processInfo.arguments.contains("--readme-gallery"),
+                if ProcessInfo.processInfo.arguments.contains("--readme-gallery"),
                     let json = ProcessInfo.processInfo.environment["EXPENSE_GALLERY_LEDGER"],
                     let data = json.data(using: .utf8)
                 {
@@ -76,10 +75,10 @@ struct LedgerRootView: View {
     @Bindable var calendarSettings: CalendarSettingsViewModel
     @AppStorage("hasCompletedIntroduction") private var introduced = false
     @AppStorage("transactionSounds") private var sounds = true
-    @State private var addingExpense = false
+    @State private var reminderRevision = 0
+    @State private var reminderNotice: String?
     @State private var settings = false
     @State private var saved = false
-    @State private var showingCalendarNotice = false
     @State private var feedback = TransactionFeedback()
     @Environment(\.scenePhase) private var scenePhase
 
@@ -99,26 +98,43 @@ struct LedgerRootView: View {
                 IntroductionView { introduced = true }
             } else {
                 TabView {
-                    Tab("Activity", systemImage: "list.bullet.rectangle") {
-                        ledgerNavigation { ActivityView(model: model, add: { addingExpense = true }) }
+                    Tab("Outstanding", systemImage: "tray.full") {
+                        claimsNavigation { ClaimsView(model: model, mode: .outstanding) }
                     }
-                    Tab("Calendar", systemImage: "calendar") {
-                        ledgerNavigation {
-                            SpendingCalendarView(model: model) { feedback.saved(sound: sounds) }
-                        }
+                    Tab("People", systemImage: "person.2") {
+                        claimsNavigation { ClaimsView(model: model, mode: .people) }
                     }
-                    Tab("Insights", systemImage: "chart.xyaxis.line") {
-                        ledgerNavigation { InsightsView(model: model) }
-                    }
-                    Tab("Places", systemImage: "map") {
-                        ledgerNavigation { PlacesView(model: model) }
+                    Tab("History", systemImage: "checkmark.circle") {
+                        claimsNavigation { ClaimsView(model: model, mode: .history) }
                     }
                 }
-                .overlay { if saved { SavedPennyView(isEditing: false).allowsHitTesting(false) } }
+                .overlay {
+                    if saved {
+                        SavedPennyView(isEditing: false, message: "Repayment recorded").allowsHitTesting(
+                            false)
+                    }
+                }
             }
         }
         .background(LedgerTheme.cream.ignoresSafeArea())
-        .task { await model.load() }
+        .task {
+            await model.load()
+            reminderRevision += 1
+        }
+        .task(id: model.claims) {
+            guard model.phase == .ready, !ProcessInfo.processInfo.arguments.contains("--ui-testing") else {
+                return
+            }
+            await ClaimReminderScheduler.shared.synchronize(model.claims)
+            reminderNotice = ClaimReminderScheduler.shared.schedulingError
+        }
+        .task(id: reminderRevision) {
+            guard model.phase == .ready, !ProcessInfo.processInfo.arguments.contains("--ui-testing") else {
+                return
+            }
+            await ClaimReminderScheduler.shared.synchronize(model.claims)
+            reminderNotice = ClaimReminderScheduler.shared.schedulingError
+        }
         .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged)) { _ in
             model.refreshDate()
         }
@@ -132,34 +148,51 @@ struct LedgerRootView: View {
             guard !Task.isCancelled else { return }
             saved = false
         }
+        .onChange(of: model.claims) { old, new in
+            guard model.phase == .ready else { return }
+            let recordedNewRepayment = new.contains { claim in
+                guard let previous = old.first(where: { $0.id == claim.id }) else { return false }
+                return claim.repayments.contains { payment in
+                    !previous.repayments.contains(where: { $0.id == payment.id })
+                }
+            }
+            if recordedNewRepayment {
+                saved = true
+                feedback.saved(sound: sounds)
+            }
+        }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active {
                 model.synchronizeTimeZone()
                 model.refreshDate()
                 calendarSettings.refreshAuthorization()
+                reminderRevision += 1
             }
             if phase != .active {
                 feedback.stop()
                 saved = false
             }
         }
-        .sheet(
-            isPresented: $addingExpense, onDismiss: { showingCalendarNotice = model.calendarNotice != nil }
-        ) {
-            ExpenseEditorView(model: model) {
-                addingExpense = false
-                saved = true
-                feedback.saved(sound: sounds)
-            }
-        }
-        .alert("Apple Calendar", isPresented: $showingCalendarNotice) {
-            Button("OK") { model.calendarNotice = nil }
-        } message: {
-            Text(model.calendarNotice ?? "")
-        }
         .sheet(isPresented: $settings) {
             NavigationStack {
                 Form {
+                    if let reminderNotice {
+                        Section("Follow-up reminders") {
+                            Text(reminderNotice).foregroundStyle(.secondary)
+                            if let url = URL(string: UIApplication.openSettingsURLString) {
+                                Link("Open notification settings", destination: url)
+                            }
+                        }
+                    }
+                    Section("Your existing ledger") {
+                        NavigationLink("Spending tools") {
+                            SpendingToolsView(model: model, close: { settings = false })
+                        }
+                        Text(
+                            "Your purchases, budgets and bill plans are preserved. Open a purchase from the claim editor to track its reimbursement."
+                        )
+                        .font(.footnote).foregroundStyle(.secondary)
+                    }
                     Section("Make it yours") { Toggle("Transaction sounds", isOn: $sounds) }
                     CalendarSettingsSection(model: calendarSettings)
                     Section("Help and privacy") {
@@ -193,16 +226,10 @@ struct LedgerRootView: View {
             }
         }
     }
-    private func ledgerNavigation<Content: View>(@ViewBuilder content: () -> Content) -> some View {
+    private func claimsNavigation<Content: View>(@ViewBuilder content: () -> Content) -> some View {
         NavigationStack {
             content().toolbar {
-                ToolbarItemGroup(placement: .topBarTrailing) {
-                    Button {
-                        addingExpense = true
-                    } label: {
-                        Image(systemName: "plus")
-                    }
-                    .accessibilityLabel("Add expense")
+                ToolbarItem(placement: .topBarLeading) {
                     Button {
                         settings = true
                     } label: {
@@ -211,6 +238,82 @@ struct LedgerRootView: View {
                     .accessibilityLabel("Settings")
                 }
             }
+        }
+    }
+
+}
+
+/// Keeps existing spending records and tools reachable while claims become the main workflow.
+struct SpendingToolsView: View {
+    let model: LedgerViewModel
+    let close: () -> Void
+    var selected: SpendingTool? = nil
+    @State private var addingExpense = false
+    @State private var showingCalendarNotice = false
+
+    var body: some View {
+        Group {
+            if let selected {
+                screen(selected)
+            } else {
+                List {
+                    ForEach(SpendingTool.allCases) { tool in
+                        if tool == .budgets {
+                            Button("Budgets") { showingBudgets = true }
+                        } else {
+                            NavigationLink(tool.settingsTitle) { screen(tool) }
+                        }
+                    }
+                    Button("Add purchase") { addingExpense = true }
+                }
+                .navigationTitle("Spending tools")
+                .toolbar { spendingToolbar }
+            }
+        }
+        .sheet(isPresented: $showingBudgets) { BudgetOverviewView(model: model) }
+        .sheet(
+            isPresented: $addingExpense,
+            onDismiss: {
+                showingCalendarNotice = model.calendarNotice != nil
+            }
+        ) {
+            ExpenseEditorView(model: model) { addingExpense = false }
+        }
+        .onChange(of: model.calendarNotice) { _, notice in
+            if !addingExpense { showingCalendarNotice = notice != nil }
+        }
+        .alert("Apple Calendar", isPresented: $showingCalendarNotice) {
+            Button("OK") { model.calendarNotice = nil }
+        } message: {
+            Text(model.calendarNotice ?? "")
+        }
+    }
+    @State private var showingBudgets = false
+
+    private func screen(_ tool: SpendingTool) -> some View {
+        Group {
+            switch tool {
+            case .purchases: ActivityView(model: model, add: { addingExpense = true })
+            case .calendar: SpendingCalendarView(model: model) {}
+            case .insights: InsightsView(model: model)
+            case .places: PlacesView(model: model)
+            case .bills: BillsView(model: model)
+            case .budgets: BudgetOverviewView(model: model)
+            }
+        }.toolbar { spendingToolbar }
+    }
+    @ToolbarContentBuilder
+    private var spendingToolbar: some ToolbarContent {
+        ToolbarItem(placement: .topBarTrailing) {
+            Button {
+                addingExpense = true
+            } label: {
+                Image(systemName: "plus")
+            }
+            .accessibilityLabel("Add expense")
+        }
+        ToolbarItem(placement: .confirmationAction) {
+            Button("Done", action: close)
         }
     }
 

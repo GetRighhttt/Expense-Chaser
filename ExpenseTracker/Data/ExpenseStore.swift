@@ -17,6 +17,7 @@ struct LedgerSnapshot {
     var categoryBudgetLimits: [String: [ExpenseCategory: Int]] = [:]
     var bills: [RecurringBill] = []
     var billSettlements: [BillSettlement] = []
+    var claims: [ReimbursementClaim] = []
     var timeZone: TimeZone = .current
 }
 

@@ -14,19 +14,19 @@ struct IntroductionView: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     private let pages: [(eyebrow: String, title: String, copy: String, symbol: String)] = [
         (
-            "EVERY PENNY, A LITTLE CLEARER", "Small spends.\nBig picture.",
-            "A thoughtful little home for your everyday expenses. No account. Just you and your ledger.",
+            "KEEP TRACK UNTIL YOU ARE PAID", "You covered it.\nTrack it back.",
+            "Track reimbursements and money people owe you. No account or bank connection required.",
             "leaf"
         ),
         (
-            "FIND YOUR RHYTHM", "See your month\ntake shape.",
-            "Follow spending through your calendar and discover the patterns behind your purchases.",
-            "calendar"
+            "KNOW WHAT IS STILL OWED", "Every person.\nEvery balance.",
+            "Keep outstanding claims together, including older expenses that are still waiting to be repaid.",
+            "person.2"
         ),
         (
-            "A PLACE FOR EVERY PURCHASE", "Remember more\nthan the amount.",
-            "Connect a purchase to a place. Explore your spending with maps and charts that tell your story.",
-            "map"
+            "FOLLOW EACH REPAYMENT", "A little back.\nA little closer.",
+            "Record partial repayments and see what remains. Share a claim summary when it is time to follow up.",
+            "checkmark.circle"
         ),
     ]
     var body: some View {
@@ -94,7 +94,7 @@ struct IntroductionView: View {
                     Spacer()
                     Text("YOUR LEDGER").font(.system(size: 9, weight: .bold)).tracking(1)
                 }
-                Text(page == 0 ? "$24.50" : page == 1 ? "A little clarity." : "Here & there.").font(
+                Text(page == 0 ? "$24.50" : page == 1 ? "Still owed." : "Paid back.").font(
                     .system(size: 25, weight: .medium, design: .serif))
                 ForEach(0..<3) { index in
                     HStack {
